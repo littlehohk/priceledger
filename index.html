@@ -1,0 +1,3921 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>價錢牌購物簿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+Hei+HK:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #EEF1EC;
+  --card: #FFFFFF;
+  --card-2: #F6F8F5;
+  --ink: #18211C;
+  --muted: #5C6961;
+  --line: #D3D9D1;
+  --tag: #FFD43B;
+  --tag-ink: #1A1806;
+  --promo: #C62D27;
+  --promo-bg: #FDECEB;
+  --ok: #2B7A4B;
+  --ok-bg: #E7F5ED;
+  --warn: #B25E00;
+  --warn-bg: #FFF3E0;
+  --paper: #FFFFFF;
+  --paper-ink: #222222;
+  --shadow: 0 2px 10px rgba(24, 33, 28, 0.06);
+  --shadow-lg: 0 10px 30px rgba(24, 33, 28, 0.16);
+  --radius: 14px;
+  --font-sans: 'Chiron Hei HK', 'PingFang HK', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111613;
+    --card: #1A201C;
+    --card-2: #222A25;
+    --ink: #E7ECE7;
+    --muted: #97A39B;
+    --line: #2B332E;
+    --tag: #F2C42E;
+    --tag-ink: #1A1806;
+    --promo: #FF6F62;
+    --promo-bg: #3A1D1B;
+    --ok: #5DC48A;
+    --ok-bg: #163022;
+    --warn: #F0A04B;
+    --warn-bg: #332412;
+    --paper: #ECEBE4;
+    --paper-ink: #1E1E1E;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #111613;
+  --card: #1A201C;
+  --card-2: #222A25;
+  --ink: #E7ECE7;
+  --muted: #97A39B;
+  --line: #2B332E;
+  --tag: #F2C42E;
+  --tag-ink: #1A1806;
+  --promo: #FF6F62;
+  --promo-bg: #3A1D1B;
+  --ok: #5DC48A;
+  --ok-bg: #163022;
+  --warn: #F0A04B;
+  --warn-bg: #332412;
+  --paper: #ECEBE4;
+  --paper-ink: #1E1E1E;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.5);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.vh {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+button, input, select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* App Shell */
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.brand-tag {
+  width: 26px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--tag);
+  color: var(--tag-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.12);
+  flex-shrink: 0;
+}
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.sync-dot.ok { background: var(--ok); }
+.sync-dot.warn { background: var(--warn); }
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.icon-btn:active { transform: scale(0.95); }
+
+/* Main Content */
+#view {
+  flex: 1;
+  padding: 14px max(16px, env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+
+/* Banners */
+.banner {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Cards & Common UI */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
+  text-decoration: none;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary {
+  background: var(--ink);
+  color: var(--card);
+}
+.btn-tag {
+  background: var(--tag);
+  color: var(--tag-ink);
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.12);
+}
+.btn-outline {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.btn-soft {
+  background: var(--card-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.btn-danger {
+  background: var(--promo-bg);
+  color: var(--promo);
+  border: 1px solid color-mix(in srgb, var(--promo) 30%, transparent);
+}
+.btn-ok {
+  background: var(--ok);
+  color: #FFFFFF;
+}
+.btn-sm {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.btn-block { width: 100%; }
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tag) 45%, transparent);
+}
+.input-sm { min-height: 38px; padding: 6px 10px; font-size: 14px; }
+
+/* Yellow Supermarket Price Tag Total Card */
+.tag-card {
+  background: var(--tag);
+  color: var(--tag-ink);
+  border-radius: 18px;
+  padding: 16px 18px 14px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.10), inset 0 -3px 0 rgba(0,0,0,0.10);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.tag-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.88;
+}
+.tag-shop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.tag-shop-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tag-edit-btn {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(26, 24, 6, 0.10);
+  color: var(--tag-ink);
+  min-height: 28px;
+  flex-shrink: 0;
+}
+.tag-label {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.72;
+}
+.tag-total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tag-total {
+  font-family: var(--font-mono);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.tag-curr {
+  font-size: 18px;
+  font-weight: 700;
+  margin-right: 2px;
+}
+.tag-save {
+  background: #C62D27;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+}
+.tag-foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1.5px dashed rgba(26, 24, 6, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+}
+.barcode {
+  height: 18px;
+  width: 84px;
+  background: repeating-linear-gradient(
+    90deg,
+    #1A1806 0 2px, transparent 2px 4px,
+    #1A1806 4px 5px, transparent 5px 8px,
+    #1A1806 8px 11px, transparent 11px 13px,
+    #1A1806 13px 14px, transparent 14px 17px
+  );
+  opacity: 0.75;
+  border-radius: 2px;
+}
+
+.shop-actions {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* Empty Start Screen */
+.start-card {
+  padding: 20px 18px;
+}
+.start-title {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+.start-sub {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+.steps {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--card-2);
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--tag);
+  color: var(--tag-ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.step b { display: block; font-size: 14px; }
+.step span { font-size: 13px; color: var(--muted); }
+
+/* Basket Item Card */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.item-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.item-top {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  position: relative;
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.item-info {
+  flex: 1;
+  min-width: 0;
+}
+.item-name-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.item-name {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.3;
+  word-break: break-word;
+}
+.item-meta {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.pill-promo { background: var(--promo-bg); color: var(--promo); }
+.pill-pool { background: var(--card-2); color: var(--muted); border: 1px solid var(--line); }
+.pill-ok { background: var(--ok-bg); color: var(--ok); }
+.pill-tag { background: var(--tag); color: var(--tag-ink); }
+
+/* Prominent "此貨要付" + Stepper Row */
+.item-pay-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  flex-wrap: wrap;
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.step-btn {
+  width: 38px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.step-btn:active { background: var(--line); }
+.step-val {
+  min-width: 34px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0 4px;
+}
+.pay-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+.pay-main {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.pay-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.pay-amount {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.pay-strike {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.pay-note {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+}
+.pay-note.saved { color: var(--promo); font-weight: 600; }
+
+/* FAB */
+.fab {
+  position: fixed;
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  background: var(--tag);
+  color: var(--tag-ink);
+  font-weight: 800;
+  font-size: 15px;
+  padding: 0 20px;
+  height: 48px;
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), inset 0 -2px 0 rgba(0,0,0,0.14);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.fab:active { transform: translateX(-50%) scale(0.96); }
+
+/* Bottom Nav */
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 560px;
+  z-index: 30;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  padding: 6px max(10px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  position: relative;
+}
+.nav-btn.active {
+  color: var(--ink);
+  background: var(--card-2);
+}
+.nav-badge {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 20px);
+  background: var(--promo);
+  color: #fff;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Compare (格價) View */
+.cmp-hero {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.cmp-hero h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
+.cmp-hero p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.cmp-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.cmp-winner {
+  background: var(--tag);
+  color: var(--tag-ink);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.10);
+}
+.cmp-winner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.cmp-winner-name {
+  font-size: 19px;
+  font-weight: 800;
+  margin: 6px 0 4px;
+  line-height: 1.25;
+}
+.cmp-winner-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.cmp-metric-chip {
+  background: rgba(26, 24, 6, 0.10);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.cmp-ai-box {
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+  color: #1A1806;
+}
+.mode-pills {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+}
+.mode-pill {
+  white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  min-height: 34px;
+}
+.mode-pill.active {
+  background: var(--ink);
+  color: var(--card);
+  border-color: var(--ink);
+}
+.cmp-rank-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+.cmp-rank-card.best {
+  border: 2px solid var(--ok);
+}
+.cmp-bar-track {
+  height: 7px;
+  background: var(--card-2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+.cmp-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--muted);
+}
+.cmp-bar-fill.best { background: var(--ok); }
+.cmp-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+  background: var(--card-2);
+  padding: 8px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.cmp-specs-grid div span { display: block; color: var(--muted); font-size: 11px; }
+.cmp-specs-grid div b { font-family: var(--font-mono); font-size: 13px; }
+.cmp-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Receipts & Summary */
+.month-group { margin-bottom: 18px; }
+.month-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.receipt-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 13px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  box-shadow: var(--shadow);
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.kpi-label { font-size: 12px; color: var(--muted); font-weight: 700; }
+.kpi-val { font-family: var(--font-mono); font-size: 28px; font-weight: 700; margin: 4px 0 2px; line-height: 1.1; }
+.kpi-sub { font-size: 12px; color: var(--muted); }
+.month-bar-details {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.month-bar-details summary {
+  list-style: none;
+  cursor: pointer;
+}
+.month-bar-details summary::-webkit-details-marker { display: none; }
+.bar-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.bar-track {
+  height: 8px;
+  background: var(--card-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: var(--ink);
+  border-radius: 999px;
+}
+.shop-breakdown {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.shop-breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Modal / Bottom Sheet Layers */
+.layer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 14, 11, 0.58);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeIn 0.16s ease;
+}
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 94dvh;
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 20px 20px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.2s ease;
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.sheet-title { font-size: 18px; font-weight: 800; margin: 0; }
+.sheet-body {
+  padding: 14px 16px calc(22px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  flex: 1;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(24px); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .layer-backdrop, .sheet { animation: none; }
+}
+
+/* Editor Form */
+.photo-box {
+  width: 100%;
+  height: 150px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--line);
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 10px;
+  position: relative;
+  color: var(--muted);
+}
+.photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #111;
+}
+.field { margin-bottom: 12px; }
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.promo-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.promo-pill {
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  min-height: 36px;
+}
+.promo-pill.active {
+  background: var(--promo);
+  color: #FFFFFF;
+  border-color: var(--promo);
+}
+.promo-sub {
+  margin-top: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.inline-inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.inline-inputs .input { width: 82px; text-align: center; }
+
+/* Highlighted "此貨要付" Preview Box in Editor */
+.editor-pay-card {
+  background: var(--tag);
+  color: var(--tag-ink);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.editor-pay-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.editor-pay-right {
+  text-align: right;
+  margin-left: auto;
+}
+.editor-pay-title {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.78;
+}
+.editor-pay-val {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.editor-pay-sub {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* Thermal Receipt Paper */
+.paper {
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-family: var(--font-mono);
+  padding: 18px 16px 26px;
+  border-radius: 8px 8px 0 0;
+  box-shadow: var(--shadow);
+  position: relative;
+  margin-bottom: 14px;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent calc(100% - 10px)),
+              radial-gradient(circle at 8px 100%, transparent 6px, #000 6.5px);
+  mask-size: 100% 100%, 16px 12px;
+  mask-position: 0 0, 0 100%;
+  mask-repeat: no-repeat, repeat-x;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent calc(100% - 10px)),
+                      radial-gradient(circle at 8px 100%, transparent 6px, #000 6.5px);
+  -webkit-mask-size: 100% 100%, 16px 12px;
+  -webkit-mask-position: 0 0, 0 100%;
+  -webkit-mask-repeat: no-repeat, repeat-x;
+}
+.paper-center { text-align: center; }
+.paper-dash {
+  border-top: 1px dashed rgba(0, 0, 0, 0.28);
+  margin: 10px 0;
+}
+.paper-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.paper-item {
+  padding: 6px 4px;
+  border-radius: 6px;
+}
+.paper-item.mismatch {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(198, 45, 39, 0.10),
+    rgba(198, 45, 39, 0.10) 6px,
+    rgba(198, 45, 39, 0.03) 6px,
+    rgba(198, 45, 39, 0.03) 12px
+  );
+}
+.paper-photo-btn {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #FFD43B;
+  color: #1A1806;
+  margin-right: 5px;
+}
+.paper-pos-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  font-size: 12px;
+}
+.paper-pos-input {
+  width: 88px;
+  padding: 4px 6px;
+  border: 1px solid #999;
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* Full-screen Photo Viewer */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.94);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+.viewer-top {
+  padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.viewer-body {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.viewer-body img {
+  max-width: 100%;
+  max-height: 100%;
+  transition: transform 0.2s ease;
+  cursor: zoom-in;
+}
+.viewer-body img.zoomed {
+  transform: scale(2);
+  cursor: zoom-out;
+}
+
+/* Dialog & Toast */
+.dialog-box {
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 18px;
+  width: min(360px, calc(100% - 32px));
+  margin: auto;
+  box-shadow: var(--shadow-lg);
+}
+.toast {
+  position: fixed;
+  top: calc(64px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  background: var(--ink);
+  color: var(--card);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  max-width: 90vw;
+  text-align: center;
+}
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-tag">$</span>
+      <span>價錢牌購物簿</span>
+    </div>
+    <div class="top-right">
+      <div class="sync-pill" id="sync-pill">
+        <span class="sync-dot" id="sync-dot"></span>
+        <span id="sync-text">連接中…</span>
+      </div>
+      <button type="button" class="icon-btn" data-act="open-settings" aria-label="設定與 AI 讀取">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <div id="fab-slot"></div>
+
+  <nav class="nav" aria-label="主導覽">
+    <button type="button" class="nav-btn active" data-act="tab" data-tab="shop">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span>購物中</span>
+    </button>
+    <button type="button" class="nav-btn" data-act="tab" data-tab="compare">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/><path d="M16 21h5v-5"/><path d="M21 21l-7-7"/></svg>
+      <span>格價</span>
+      <span class="nav-badge" id="cmp-badge" style="display:none">0</span>
+    </button>
+    <button type="button" class="nav-btn" data-act="tab" data-tab="receipts">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+      <span>收據</span>
+    </button>
+    <button type="button" class="nav-btn" data-act="tab" data-tab="summary">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>月結</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Hidden file inputs for iOS-safe camera & gallery capture -->
+<input class="vh" id="in-cam" type="file" accept="image/*" capture="environment">
+<input class="vh" id="in-gal" type="file" accept="image/*">
+<input class="vh" id="in-cmp-cam" type="file" accept="image/*" capture="environment">
+<input class="vh" id="in-cmp-gal" type="file" accept="image/*" multiple>
+<input class="vh" id="in-json-import" type="file" accept="application/json">
+
+<div id="layers"></div>
+<div id="toast-slot"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== HELPERS ==================== */
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+  const money = n => 'HK$' + r2(n).toFixed(2);
+  const moneyShort = n => '$' + r2(n).toFixed(2);
+  const fmtNum = n => {
+    const v = r2(n);
+    return Number.isInteger(v) ? String(v) : String(v);
+  };
+  const uid36 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const num = (v, fb = 0) => {
+    const x = parseFloat(v);
+    return Number.isFinite(x) ? x : fb;
+  };
+  const pad2 = n => String(n).padStart(2, '0');
+  const dateStr = ts => {
+    const d = new Date(ts);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  };
+  const timeStr = ts => {
+    const d = new Date(ts);
+    return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  };
+  const monthKey = ts => {
+    const d = new Date(ts);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+  };
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  /* ==================== PROMOTIONS & PRICING ENGINE ==================== */
+  const PROMOS = [
+    { type: 'none', label: '無優惠' },
+    { type: 'nfor', label: 'N件$X' },
+    { type: 'bogo', label: '買N送M' },
+    { type: 'pct', label: 'X折' },
+    { type: 'nth', label: '第2件X折' },
+    { type: 'off', label: '減$X' }
+  ];
+
+  function discRate(d) {
+    let v = num(d, 10);
+    if (v <= 0) return 0;
+    if (v > 10) v = v / 10;
+    return Math.min(1, Math.max(0, v / 10));
+  }
+
+  function defaultQtyForPromo(promo) {
+    if (!promo || !promo.type) return 1;
+    switch (promo.type) {
+      case 'nfor': return Math.max(1, Math.floor(num(promo.n, 2)));
+      case 'bogo': return Math.max(2, Math.floor(num(promo.n, 1)) + Math.floor(num(promo.m, 1)));
+      case 'nth': return 2;
+      default: return 1;
+    }
+  }
+
+  function promoLabel(p) {
+    if (!p || p.type === 'none') return '';
+    if (p.type === 'bogo') return `買${fmtNum(p.n || 1)}送${fmtNum(p.m || 1)}`;
+    if (p.type === 'nfor') return `${fmtNum(p.n || 2)}件$${fmtNum(p.x || 0)}${p.group ? '·' + p.group : ''}`;
+    if (p.type === 'pct') return `${fmtNum(p.d || 8)}折`;
+    if (p.type === 'nth') return `第2件${p.d == 5 ? '半價' : fmtNum(p.d || 5) + '折'}`;
+    if (p.type === 'off') return `減$${fmtNum(p.x || 0)}`;
+    return '';
+  }
+
+  // Returns human-friendly explanation of how qty + price + promo produces net
+  function explainLine(it, line) {
+    const p = it.promo || { type: 'none' };
+    const q = num(it.qty, 0);
+    const qi = Math.floor(q);
+    const price = num(it.price, 0);
+    if (p.type === 'none' || q <= 0) {
+      return `單價 ${moneyShort(price)} × ${fmtNum(q)}`;
+    }
+    if (p.type === 'nfor') {
+      const n = Math.max(1, Math.floor(num(p.n, 2)));
+      const x = num(p.x, 0);
+      if (line.pooled) return `任選「${p.group}」混合計優惠`;
+      const bundles = Math.floor(qi / n);
+      const rem = r2(q - bundles * n);
+      if (bundles === 0) return `未滿${n}件優惠，按單價 ${moneyShort(price)} × ${fmtNum(q)}`;
+      if (rem === 0) return `${bundles > 1 ? bundles + '組優惠 ' : '享優惠 '}${bundles * n}件 ${moneyShort(bundles * x)}`;
+      return `首${bundles * n}件享優惠 ${moneyShort(bundles * x)} ＋ 餘${fmtNum(rem)}件單價 ${moneyShort(rem * price)}`;
+    }
+    if (p.type === 'bogo') {
+      const n = Math.max(1, Math.floor(num(p.n, 1)));
+      const m = Math.max(1, Math.floor(num(p.m, 1)));
+      const g = n + m;
+      const freeCount = Math.floor(qi / g) * m + Math.max(0, (qi % g) - n);
+      if (freeCount <= 0) return `未達買${n}送${m}，按單價計`;
+      return `實付 ${fmtNum(r2(q - freeCount))} 件（送 ${freeCount} 件）`;
+    }
+    if (p.type === 'nth') {
+      const pairs = Math.floor(qi / 2);
+      if (pairs <= 0) return `未滿2件，按單價 ${moneyShort(price)} 計`;
+      return `${pairs}組享第2件${p.d == 5 ? '半價' : fmtNum(p.d) + '折'}${q > pairs * 2 ? ' ＋ 餘件原價' : ''}`;
+    }
+    if (p.type === 'pct') return `全項 ${fmtNum(p.d)}折`;
+    if (p.type === 'off') return `原價 ${moneyShort(line.gross)} 減 ${moneyShort(p.x)}`;
+    return '';
+  }
+
+  function calcTrip(trip) {
+    const items = trip?.items || [];
+    const lines = items.map(it => ({
+      it,
+      gross: r2(num(it.price, 0) * num(it.qty, 0)),
+      net: 0,
+      save: 0,
+      pooled: false
+    }));
+
+    const nforPools = new Map();
+
+    lines.forEach((ln, idx) => {
+      const it = ln.it;
+      const q = Math.max(0, num(it.qty, 0));
+      const p = Math.max(0, num(it.price, 0));
+      const qi = Math.floor(q);
+      const frac = r2(q - qi);
+      const pr = it.promo || { type: 'none' };
+
+      if (pr.type === 'nfor' && num(pr.n, 0) >= 1 && num(pr.x, 0) >= 0) {
+        const n = Math.floor(num(pr.n, 2));
+        const x = num(pr.x, 0);
+        const grp = (pr.group || '').trim();
+        const key = (grp ? 'g:' + grp : 'i:' + it.id) + '|' + n + '|' + x;
+        if (!nforPools.has(key)) nforPools.set(key, { n, x, entries: [] });
+        nforPools.get(key).entries.push({ idx, price: p, qi: Math.min(qi, 999), frac });
+        return;
+      }
+
+      let net = q * p;
+      if (pr.type === 'bogo') {
+        const n = Math.max(1, Math.floor(num(pr.n, 1)));
+        const m = Math.max(0, Math.floor(num(pr.m, 1)));
+        const g = n + m;
+        const payQty = Math.floor(qi / g) * n + Math.min(qi % g, n) + frac;
+        net = payQty * p;
+      } else if (pr.type === 'pct') {
+        net = q * p * discRate(pr.d);
+      } else if (pr.type === 'nth') {
+        const pairs = Math.floor(qi / 2);
+        const rate = discRate(pr.d);
+        net = pairs * (p + p * rate) + (q - 2 * pairs) * p;
+      } else if (pr.type === 'off') {
+        net = Math.max(0, q * p - num(pr.x, 0));
+      }
+      ln.net = r2(net);
+      ln.save = r2(ln.gross - ln.net);
+    });
+
+    nforPools.forEach(pool => {
+      const { n, x, entries } = pool;
+      const isPooled = entries.length >= 2;
+      const units = [];
+      entries.forEach(e => {
+        for (let k = 0; k < e.qi; k++) units.push({ idx: e.idx, price: e.price });
+      });
+      units.sort((a, b) => b.price - a.price);
+      const bundles = Math.floor(units.length / n);
+      const bundledCount = bundles * n;
+      const bundledUnits = units.slice(0, bundledCount);
+      const remainUnits = units.slice(bundledCount);
+
+      const bundledGross = bundledUnits.reduce((s, u) => s + u.price, 0);
+      const bundledTarget = bundles * x;
+      const perIdxNet = new Map();
+      entries.forEach(e => perIdxNet.set(e.idx, e.frac * e.price));
+
+      if (bundledCount > 0) {
+        if (bundledGross > 0) {
+          const factor = bundledTarget / bundledGross;
+          bundledUnits.forEach(u => {
+            perIdxNet.set(u.idx, perIdxNet.get(u.idx) + u.price * factor);
+          });
+        } else {
+          const each = bundledTarget / bundledCount;
+          bundledUnits.forEach(u => {
+            perIdxNet.set(u.idx, perIdxNet.get(u.idx) + each);
+          });
+        }
+      }
+      remainUnits.forEach(u => {
+        perIdxNet.set(u.idx, perIdxNet.get(u.idx) + u.price);
+      });
+
+      entries.forEach(e => {
+        const ln = lines[e.idx];
+        ln.net = r2(perIdxNet.get(e.idx));
+        ln.save = r2(ln.gross - ln.net);
+        ln.pooled = isPooled;
+      });
+    });
+
+    const gross = r2(lines.reduce((s, l) => s + l.gross, 0));
+    const net = r2(lines.reduce((s, l) => s + l.net, 0));
+    const save = r2(gross - net);
+    const count = r2(items.reduce((s, it) => s + num(it.qty, 0), 0));
+    return { lines, gross, net, save, count };
+  }
+
+  function calcSingleItem(it) {
+    const res = calcTrip({ items: [it] });
+    return res.lines[0];
+  }
+
+  /* ==================== COMPARISON (格價) ENGINE ==================== */
+  function toBaseMeasure(unitSize, sizeUnit) {
+    const v = num(unitSize, 0);
+    if (v <= 0) return { val: 0, kind: 'none', baseLabel: '' };
+    if (sizeUnit === 'ml') return { val: v, kind: 'vol', baseLabel: '每100ml' };
+    if (sizeUnit === 'L') return { val: v * 1000, kind: 'vol', baseLabel: '每100ml' };
+    if (sizeUnit === 'g') return { val: v, kind: 'wt', baseLabel: '每100g' };
+    if (sizeUnit === 'kg') return { val: v * 1000, kind: 'wt', baseLabel: '每100g' };
+    if (sizeUnit === '片/抽') return { val: v, kind: 'sheet', baseLabel: '每100片' };
+    return { val: 0, kind: 'none', baseLabel: '' };
+  }
+
+  function analyzeCompare(items, mode = 'auto') {
+    const rows = items.map(it => {
+      const line = calcSingleItem(it);
+      const qty = Math.max(0.01, num(it.qty, 1));
+      const packCount = Math.max(1, num(it.packCount, 1));
+      const totalPieces = r2(qty * packCount);
+      const meas = toBaseMeasure(it.unitSize, it.sizeUnit);
+      const totalBase = r2(totalPieces * meas.val); // total ml or g
+      const perPack = line.net / qty;
+      const perPiece = line.net / totalPieces;
+      const per100 = totalBase > 0 ? (line.net / totalBase) * 100 : null;
+      return {
+        it,
+        line,
+        totalPieces,
+        totalBase,
+        measKind: meas.kind,
+        baseLabel: meas.baseLabel,
+        perPack,
+        perPiece,
+        per100
+      };
+    });
+
+    const validVol = rows.filter(r => r.per100 !== null && r.measKind === 'vol');
+    const validWt = rows.filter(r => r.per100 !== null && r.measKind === 'wt');
+    const validSheet = rows.filter(r => r.per100 !== null && r.measKind === 'sheet');
+    const hasComparableMeasure =
+      (validVol.length >= 2 && validVol.length === rows.length) ||
+      (validWt.length >= 2 && validWt.length === rows.length) ||
+      (validSheet.length >= 2 && validSheet.length === rows.length);
+
+    let effectiveMode = mode;
+    if (mode === 'auto') {
+      if (hasComparableMeasure) effectiveMode = 'measure';
+      else if (rows.some(r => num(r.it.packCount, 1) > 1)) effectiveMode = 'piece';
+      else effectiveMode = 'total';
+    }
+
+    let metricLabel = '每件實付';
+    rows.forEach(r => {
+      if (effectiveMode === 'measure' && r.per100 !== null) {
+        r.score = r.per100;
+        metricLabel = r.baseLabel || '每100ml';
+      } else if (effectiveMode === 'piece') {
+        r.score = r.perPiece;
+        const u = (rows[0]?.it.packUnit || '件').trim() || '件';
+        metricLabel = `每${u}`;
+      } else {
+        r.score = r.line.net;
+        metricLabel = '此組合要付';
+      }
+    });
+
+    const ranked = [...rows].sort((a, b) => {
+      const sa = Number.isFinite(a.score) ? a.score : Infinity;
+      const sb = Number.isFinite(b.score) ? b.score : Infinity;
+      return sa - sb;
+    });
+
+    const best = ranked[0] || null;
+    const worst = ranked[ranked.length - 1] || null;
+    const maxScore = worst && Number.isFinite(worst.score) && worst.score > 0 ? worst.score : 1;
+
+    ranked.forEach((r, idx) => {
+      r.rank = idx + 1;
+      r.pctBar = Math.min(100, Math.max(12, Math.round((r.score / maxScore) * 100)));
+      if (best && best.score > 0 && idx > 0) {
+        r.diffPct = Math.round(((r.score - best.score) / best.score) * 1000) / 10;
+        r.diffAbs = r2(r.score - best.score);
+      } else {
+        r.diffPct = 0;
+        r.diffAbs = 0;
+      }
+    });
+
+    // Generate smart summary text
+    let summary = '';
+    if (best && ranked.length >= 2) {
+      const second = ranked[1];
+      const saveVsSecond = second.diffPct;
+      const saveVsWorst = worst.diffPct;
+      const bestUnit = best.it.packUnit || '件';
+      const basisDesc = effectiveMode === 'measure'
+        ? `按容量（${metricLabel}）計算`
+        : effectiveMode === 'piece'
+          ? `按每${bestUnit}計算`
+          : `按總實付價計算`;
+
+      summary = `${basisDesc}，「${best.it.name || '未命名貨品'}」最抵，${metricLabel}只需 ${money(best.score)}`;
+      if (saveVsSecond > 0) {
+        summary += `，比第二平嘅「${second.it.name || '款式2'}」平 ${saveVsSecond}%`;
+      }
+      if (ranked.length > 2 && saveVsWorst > saveVsSecond) {
+        summary += `，比最貴嗰款慳足 ${saveVsWorst}%`;
+      }
+      summary += '。';
+
+      // Extra practical advice if upfront cost is higher than another option
+      const cheapestOutlay = [...ranked].sort((a, b) => a.line.net - b.line.net)[0];
+      if (cheapestOutlay && cheapestOutlay.it.id !== best.it.id && best.line.net > cheapestOutlay.line.net) {
+        summary += `留意：最抵款一次過要付 ${money(best.line.net)}（共${fmtNum(best.totalPieces)}${bestUnit}）；如果唔想買咁多，「${cheapestOutlay.it.name}」門檻最低（只需付 ${money(cheapestOutlay.line.net)}）。`;
+      }
+    }
+
+    return { ranked, best, effectiveMode, metricLabel, hasComparableMeasure, summary };
+  }
+
+  /* ==================== STORAGE (IndexedDB + localStorage fallback) ==================== */
+  const DB_NAME = 'PriceTagLedgerDB_v2';
+  const DB_VER = 1;
+  let idb = null;
+
+  const S = {
+    tab: 'shop',
+    mode: 'connecting', // 'idb' | 'local' | 'memory'
+    trips: [],
+    compare: [],
+    compareMode: 'auto',
+    compareAiNote: '',
+    compareAiLoading: false,
+    checkMode: false,
+    activeReceiptId: null,
+    editor: null,
+    settings: {
+      apiKey: '',
+      model: 'gemini-3.5-flash-lite',
+      thinkingLevel: 'MINIMAL',
+      theme: 'auto'
+    }
+  };
+
+  const photoCache = new Map();
+  let renderPending = false;
+  let toastTimer = null;
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem('ptl_settings_v2');
+      if (raw) Object.assign(S.settings, JSON.parse(raw));
+      if (S.settings.model === 'gemini-2.5-flash' || S.settings.model === 'gemini-2.5-pro') S.settings.model = 'gemini-3.5-flash-lite';
+    } catch (_) {}
+    applyTheme();
+  }
+
+  async function saveSettings() {
+    try {
+      localStorage.setItem('ptl_settings_v2', JSON.stringify(S.settings));
+    } catch (_) {}
+    if (idb) {
+      try {
+        await idbTx('meta', 'readwrite', st => st.put({ key: 'settings', value: S.settings }));
+      } catch (_) {}
+    }
+    applyTheme();
+  }
+
+  function applyTheme() {
+    const t = S.settings.theme || 'auto';
+    if (t === 'light' || t === 'dark') {
+      document.documentElement.setAttribute('data-theme', t);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+  }
+
+  function setSync(mode) {
+    S.mode = mode;
+    const dot = $('#sync-dot');
+    const txt = $('#sync-text');
+    if (!dot || !txt) return;
+    dot.className = 'sync-dot ' + (mode === 'idb' || mode === 'local' ? 'ok' : mode === 'memory' ? 'warn' : '');
+    txt.textContent = mode === 'idb' ? '已儲存本機' : mode === 'local' ? '已儲存(輕量)' : mode === 'memory' ? '只限本次' : '連接中…';
+  }
+
+  function openIDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('no_idb'));
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('trips')) db.createObjectStore('trips', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function idbTx(store, mode, fn) {
+    return new Promise((resolve, reject) => {
+      if (!idb) return reject(new Error('no_idb'));
+      const tx = idb.transaction(store, mode);
+      const st = tx.objectStore(store);
+      const req = fn(st);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function initStore() {
+    loadSettings();
+    try {
+      idb = await openIDB();
+      const trips = await idbTx('trips', 'readonly', st => st.getAll());
+      S.trips = (trips || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const cmpRec = await idbTx('meta', 'readonly', st => st.get('compare'));
+      if (cmpRec && Array.isArray(cmpRec.value)) S.compare = cmpRec.value;
+      const setRec = await idbTx('meta', 'readonly', st => st.get('settings'));
+      if (setRec && setRec.value) {
+        if (!S.settings.apiKey && setRec.value.apiKey) S.settings.apiKey = setRec.value.apiKey;
+        S.settings = Object.assign({}, setRec.value, S.settings.apiKey ? { apiKey: S.settings.apiKey } : {});
+        if (S.settings.model === 'gemini-2.5-flash' || S.settings.model === 'gemini-2.5-pro') S.settings.model = 'gemini-3.5-flash-lite';
+        applyTheme();
+      } else if (S.settings.apiKey) {
+        try { await idbTx('meta', 'readwrite', st => st.put({ key: 'settings', value: S.settings })); } catch (_) {}
+      }
+      setSync('idb');
+    } catch (_) {
+      try {
+        const raw = localStorage.getItem('ptl_trips_v2');
+        if (raw) S.trips = JSON.parse(raw);
+        const cmpRaw = localStorage.getItem('ptl_compare_v2');
+        if (cmpRaw) S.compare = JSON.parse(cmpRaw);
+        setSync('local');
+      } catch (__) {
+        setSync('memory');
+      }
+    }
+    render();
+  }
+
+  async function persistTrip(trip) {
+    trip.updatedAt = Date.now();
+    const idx = S.trips.findIndex(t => t.id === trip.id);
+    if (idx >= 0) S.trips[idx] = trip;
+    else S.trips.unshift(trip);
+    S.trips.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    if (S.mode === 'idb' && idb) {
+      try { await idbTx('trips', 'readwrite', st => st.put(trip)); } catch (_) {}
+    } else if (S.mode === 'local') {
+      try { localStorage.setItem('ptl_trips_v2', JSON.stringify(S.trips)); } catch (_) {}
+    }
+  }
+
+  async function persistCompare() {
+    if (S.mode === 'idb' && idb) {
+      try { await idbTx('meta', 'readwrite', st => st.put({ key: 'compare', value: S.compare })); } catch (_) {}
+    } else if (S.mode === 'local') {
+      try { localStorage.setItem('ptl_compare_v2', JSON.stringify(S.compare)); } catch (_) {}
+    }
+  }
+
+  async function savePhoto(dataUrl, refId = '') {
+    const id = uid36();
+    photoCache.set(id, dataUrl);
+    if (S.mode === 'idb' && idb) {
+      try {
+        await idbTx('photos', 'readwrite', st => st.put({ id, refId, data: dataUrl, createdAt: Date.now() }));
+      } catch (_) {}
+    }
+    return id;
+  }
+
+  async function getPhoto(id) {
+    if (!id) return null;
+    if (photoCache.has(id)) return photoCache.get(id);
+    if (S.mode === 'idb' && idb) {
+      try {
+        const rec = await idbTx('photos', 'readonly', st => st.get(id));
+        if (rec && rec.data) {
+          photoCache.set(id, rec.data);
+          return rec.data;
+        }
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  async function deletePhoto(id) {
+    if (!id) return;
+    photoCache.delete(id);
+    if (S.mode === 'idb' && idb) {
+      try { await idbTx('photos', 'readwrite', st => st.delete(id)); } catch (_) {}
+    }
+  }
+
+  async function removeTrip(trip) {
+    S.trips = S.trips.filter(t => t.id !== trip.id);
+    if (S.mode === 'idb' && idb) {
+      try { await idbTx('trips', 'readwrite', st => st.delete(trip.id)); } catch (_) {}
+    } else if (S.mode === 'local') {
+      try { localStorage.setItem('ptl_trips_v2', JSON.stringify(S.trips)); } catch (_) {}
+    }
+    for (const it of (trip.items || [])) {
+      if (it.photoId) await deletePhoto(it.photoId);
+    }
+  }
+
+  /* ==================== IMAGE COMPRESSION & DEMO TAGS ==================== */
+  function loadImg(src) {
+    return new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = rej;
+      im.src = src;
+    });
+  }
+
+  async function compressImage(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const im = await loadImg(url);
+      let maxSide = 1400;
+      let q = 0.78;
+      let dataUrl = '';
+      for (let attempt = 0; attempt < 10; attempt++) {
+        const scale = Math.min(1, maxSide / Math.max(im.width, im.height));
+        const w = Math.max(1, Math.round(im.width * scale));
+        const h = Math.max(1, Math.round(im.height * scale));
+        const cv = document.createElement('canvas');
+        cv.width = w;
+        cv.height = h;
+        cv.getContext('2d').drawImage(im, 0, 0, w, h);
+        dataUrl = cv.toDataURL('image/jpeg', q);
+        if (dataUrl.length < 190000) break;
+        if (q > 0.56) q -= 0.08;
+        else maxSide = Math.round(maxSide * 0.82);
+      }
+      return dataUrl;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function drawDemoTag({ name, sub = '', unitPrice, promoText = '', badge = '超值優惠' }) {
+    const cv = document.createElement('canvas');
+    cv.width = 640;
+    cv.height = 420;
+    const ctx = cv.getContext('2d');
+
+    // Yellow shelf tag background
+    ctx.fillStyle = '#FFD43B';
+    ctx.fillRect(0, 0, 640, 420);
+
+    // Top red header bar
+    ctx.fillStyle = promoText ? '#C62D27' : '#18211C';
+    ctx.fillRect(0, 0, 640, 74);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(promoText ? badge : '標準價錢牌', 24, 48);
+
+    ctx.font = '600 18px sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.textAlign = 'right';
+    ctx.fillText('示範相片', 616, 44);
+    ctx.textAlign = 'left';
+
+    // Product Name
+    ctx.fillStyle = '#1A1806';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText(name, 26, 132);
+    if (sub) {
+      ctx.font = '600 22px sans-serif';
+      ctx.fillStyle = '#4A4315';
+      ctx.fillText(sub, 26, 168);
+    }
+
+    // Promo Big Callout or Regular Price
+    if (promoText) {
+      ctx.fillStyle = '#C62D27';
+      ctx.font = '800 68px monospace';
+      ctx.fillText(promoText, 26, 268);
+
+      ctx.fillStyle = '#1A1806';
+      ctx.font = 'bold 26px monospace';
+      ctx.fillText(`原價/單價 HK$${unitPrice.toFixed(2)}`, 26, 322);
+    } else {
+      ctx.fillStyle = '#1A1806';
+      ctx.font = '800 76px monospace';
+      ctx.fillText(`HK$${unitPrice.toFixed(2)}`, 26, 276);
+    }
+
+    // Barcode footer
+    ctx.fillStyle = '#1A1806';
+    for (let x = 26; x < 240; x += 7) {
+      ctx.fillRect(x, 355, (x % 3 === 0 ? 4 : 2), 38);
+    }
+    ctx.font = '600 18px monospace';
+    ctx.fillText('4890008123456', 256, 384);
+
+    return cv.toDataURL('image/jpeg', 0.82);
+  }
+
+  /* ==================== GEMINI VISION AI READING ==================== */
+  function effectiveThinkingLevel(model, requested) {
+    const lvl = (requested || 'MINIMAL').toUpperCase();
+    // Models whose lowest supported thinking level is LOW (do not accept MINIMAL)
+    const noMinimal = ['gemini-4-neon', 'gemini-4-carbon', 'gemini-4-hydrogen', 'gemini-3.8-flash'];
+    if (lvl === 'MINIMAL' && noMinimal.includes(model)) return 'LOW';
+    return lvl;
+  }
+
+  async function shrinkForAI(dataUrl) {
+    try {
+      const im = await loadImg(dataUrl);
+      const maxSide = 960;
+      if (Math.max(im.width, im.height) <= maxSide && dataUrl.length < 120000) return dataUrl;
+      const scale = Math.min(1, maxSide / Math.max(im.width, im.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(im.width * scale));
+      cv.height = Math.max(1, Math.round(im.height * scale));
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      return cv.toDataURL('image/jpeg', 0.72);
+    } catch (_) {
+      return dataUrl;
+    }
+  }
+
+  async function callGeminiOnce(model, key, parts, expectJson = false) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    const lvl = effectiveThinkingLevel(model, S.settings.thinkingLevel);
+    const generationConfig = {
+      thinkingConfig: { thinkingLevel: lvl }
+    };
+    if (expectJson) {
+      generationConfig.responseMimeType = 'application/json';
+    }
+    const body = { contents: [{ parts }], generationConfig };
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!resp.ok) {
+      const errText = await resp.text().catch(() => '');
+      let msg = errText.slice(0, 160);
+      try {
+        const ej = JSON.parse(errText);
+        if (ej?.error?.message) msg = ej.error.message;
+      } catch (_) {}
+      const err = new Error(`HTTP ${resp.status}: ${msg}`);
+      err.status = resp.status;
+      throw err;
+    }
+    const json = await resp.json();
+    const text = json?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+    if (!text.trim()) throw new Error('AI 未有回傳文字');
+    return text.trim();
+  }
+
+  async function callGeminiVision(prompt, dataUrls, expectJson = false) {
+    const key = (S.settings.apiKey || '').trim();
+    if (!key) throw new Error('NO_API_KEY');
+    const primary = S.settings.model || 'gemini-3.5-flash-lite';
+    const candidates = [primary, 'gemini-flash-latest', 'gemini-3.5-flash-lite'].filter((v, i, a) => a.indexOf(v) === i);
+
+    const parts = [{ text: prompt }];
+    for (const d of dataUrls) {
+      const fastUrl = await shrinkForAI(d);
+      const m = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(fastUrl || '');
+      if (m) {
+        parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+      }
+    }
+
+    let lastErr = null;
+    for (const model of candidates) {
+      try {
+        return await callGeminiOnce(model, key, parts, expectJson);
+      } catch (err) {
+        lastErr = err;
+        // Only retry fallback models on 404 (not found / retired) or 503
+        if (err.status === 404 || err.status === 503) continue;
+        break;
+      }
+    }
+    if (lastErr?.status === 401 || lastErr?.status === 403) {
+      throw new Error('BAD_API_KEY:' + lastErr.message);
+    }
+    if (lastErr?.status === 429) {
+      throw new Error('RATE_LIMIT');
+    }
+    throw lastErr || new Error('UNKNOWN_ERROR');
+  }
+
+  function extractJson(text) {
+    const cleaned = text.replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    return JSON.parse(cleaned);
+  }
+
+  async function aiReadTag(dataUrl, includePackSpecs = false) {
+    const prompt = includePackSpecs
+      ? `You read Hong Kong supermarket shelf price tags (Traditional Chinese & English). Look at the photo and reply with JSON ONLY, no markdown or prose:
+{"name": string, "price": number|null, "promo": {"type": "none"|"bogo"|"nfor"|"pct"|"nth"|"off", "n": number|null, "m": number|null, "x": number|null, "d": number|null}, "packCount": number, "packUnit": string, "unitSize": number|null, "sizeUnit": "ml"|"L"|"g"|"kg"|"片/抽"|"無"}
+Rules:
+- name: product name & brand as printed (keep Chinese if shown), include size/pack info e.g. "可口可樂 4罐裝 330ml".
+- price: the REGULAR single-unit price in HKD (e.g. if tag says 原價$20, 2件$28, price MUST be 20 and promo is {"type":"nfor","n":2,"x":28}). If only a multi-buy promo price is printed with no regular unit price, estimate single price as x/n or null.
+- promo mapping: 買N送M -> bogo (n,m); N件$X or 任選N件$X -> nfor (n,x); X折 -> pct (d, e.g. 8 = 80%, 8.5 = 85%); 第2件X折 or 第二件半價 -> nth (d, 半價=5); 減$X -> off (x); otherwise none.
+- packCount: number of cans/bottles/packs inside ONE shelf unit (e.g. 4罐裝 -> 4, 8罐一排 -> 8, single bottle -> 1).
+- packUnit: e.g. "罐", "支", "包", "盒", "卷", "件".
+- unitSize: volume or weight of EACH individual can/bottle/pack (e.g. 330 for 330ml, 1.25 for 1.25L).
+- sizeUnit: one of "ml","L","g","kg","片/抽","無".`
+      : `You read Hong Kong supermarket shelf price tags (Traditional Chinese & English). Look at the photo and reply with JSON ONLY, no markdown or prose:
+{"name": string, "price": number|null, "promo": {"type": "none"|"bogo"|"nfor"|"pct"|"nth"|"off", "n": number|null, "m": number|null, "x": number|null, "d": number|null}}
+Rules:
+- name: product name as printed (keep Chinese if shown), include size or weight such as 1L or 500g.
+- price: the REGULAR single-unit price in HKD. CRITICAL: If the tag shows BOTH a regular single price (e.g. 標準價/原價 HK$20) AND a multi-buy promo (e.g. 2件$28), return price: 20 and promo: {"type":"nfor","n":2,"x":28}.
+- promo mapping: 買N送M -> bogo (n,m); N件$X or 任選N件$X -> nfor (n,x); X折 -> pct (d, e.g. 8 means pay 80%); 第2件X折 or 第二件半價 -> nth (d, 半價=5); 減$X -> off (x); otherwise none.
+- Use null for anything unreadable.`;
+
+    const raw = await callGeminiVision(prompt, [dataUrl], true);
+    return extractJson(raw);
+  }
+
+  /* ==================== UI PRIMITIVES ==================== */
+  function toast(msg) {
+    const slot = $('#toast-slot');
+    slot.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { slot.innerHTML = ''; }, 2800);
+  }
+
+  function openLayer(html, id = 'layer-' + uid36()) {
+    const wrap = document.createElement('div');
+    wrap.className = 'layer-backdrop';
+    wrap.id = id;
+    wrap.innerHTML = html;
+    wrap.addEventListener('click', e => {
+      if (e.target === wrap) closeLayer(id);
+    });
+    $('#layers').appendChild(wrap);
+    return id;
+  }
+
+  function closeLayer(id) {
+    const layers = $('#layers');
+    if (id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    } else if (layers.lastElementChild) {
+      layers.lastElementChild.remove();
+    }
+    if (!document.getElementById('layer-receipt')) S.activeReceiptId = null;
+    if (!document.getElementById('layer-editor')) S.editor = null;
+  }
+
+  function askConfirm(text, okLabel = '確定', danger = true) {
+    return new Promise(resolve => {
+      const id = openLayer(`
+        <div class="dialog-box">
+          <div style="font-size:15px;font-weight:700;margin-bottom:16px;line-height:1.5">${esc(text)}</div>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button type="button" class="btn btn-outline btn-sm" id="cfm-no">取消</button>
+            <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'} btn-sm" id="cfm-yes">${esc(okLabel)}</button>
+          </div>
+        </div>
+      `, 'layer-confirm');
+      const done = val => { closeLayer(id); resolve(val); };
+      $('#cfm-no').onclick = () => done(false);
+      $('#cfm-yes').onclick = () => done(true);
+    });
+  }
+
+  async function showPhoto(item) {
+    const src = item.photoData || (item.photoId ? await getPhoto(item.photoId) : null);
+    if (!src) { toast('此貨品沒有價錢牌相片'); return; }
+    const pLab = promoLabel(item.promo);
+    const id = 'layer-viewer';
+    const el = document.createElement('div');
+    el.className = 'viewer';
+    el.id = id;
+    el.innerHTML = `
+      <div class="viewer-top">
+        <div>
+          <div style="font-weight:800;font-size:16px">${esc(item.name || '價錢牌相片')}</div>
+          <div class="mono" style="color:#FFD43B;font-weight:700;font-size:14px;margin-top:2px">
+            單價 ${money(item.price || 0)}${pLab ? ' · ' + esc(pLab) : ''}
+          </div>
+          ${item.at ? `<div style="font-size:11px;opacity:0.7;margin-top:2px">拍攝於 ${dateStr(item.at)} ${timeStr(item.at)}（輕按相片放大）</div>` : ''}
+        </div>
+        <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff" data-act="close-layer" data-id="${id}">關閉</button>
+      </div>
+      <div class="viewer-body">
+        <img src="${src}" alt="價錢牌相片" id="viewer-img">
+      </div>
+    `;
+    $('#layers').appendChild(el);
+    $('#viewer-img').addEventListener('click', e => e.target.classList.toggle('zoomed'));
+  }
+
+  /* ==================== HELPERS FOR TRIPS ==================== */
+  const openTrips = () => S.trips.filter(t => t.status === 'open');
+  const currentTrip = () => openTrips()[0] || null;
+  const tripTotal = t => (t.paid !== null && t.paid !== undefined && t.paid !== '' ? r2(t.paid) : calcTrip(t).net);
+
+  function hydrateThumbs(root = document) {
+    root.querySelectorAll('[data-photo]').forEach(async el => {
+      const pid = el.getAttribute('data-photo');
+      if (!pid) return;
+      const url = await getPhoto(pid);
+      if (url && el.isConnected) {
+        el.innerHTML = `<img src="${url}" alt="價錢牌">`;
+      }
+    });
+  }
+
+  /* ==================== VIEWS ==================== */
+  function render() {
+    // Protect active text inputs inside #view from losing focus
+    const ae = document.activeElement;
+    if (ae && $('#view')?.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT')) {
+      renderPending = true;
+      return;
+    }
+    renderPending = false;
+
+    // Update nav state & compare badge
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === S.tab);
+    });
+    const badge = $('#cmp-badge');
+    if (badge) {
+      badge.textContent = String(S.compare.length);
+      badge.style.display = S.compare.length > 0 ? 'inline-flex' : 'none';
+    }
+
+    const view = $('#view');
+    const fabSlot = $('#fab-slot');
+    let html = '';
+
+    if (S.mode === 'memory') {
+      html += `<div class="banner"><span>未能存取本機儲存，資料只限本次瀏覽。</span><button type="button" class="btn btn-outline btn-sm" data-act="open-settings">設定</button></div>`;
+    }
+
+    if (S.tab === 'shop') {
+      html += viewShop();
+      const cur = currentTrip();
+      fabSlot.innerHTML = cur
+        ? `<button type="button" class="fab" data-act="add-item">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            拍價錢牌 / 加貨品
+           </button>`
+        : '';
+    } else if (S.tab === 'compare') {
+      html += viewCompare();
+      fabSlot.innerHTML = '';
+    } else if (S.tab === 'receipts') {
+      html += viewReceipts();
+      fabSlot.innerHTML = '';
+    } else if (S.tab === 'summary') {
+      html += viewSummary();
+      fabSlot.innerHTML = '';
+    }
+
+    view.innerHTML = html;
+    hydrateThumbs(view);
+  }
+
+  function viewShop() {
+    const trip = currentTrip();
+    if (!trip) {
+      return `
+        <div class="card start-card">
+          <h1 class="start-title">行超市以價錢牌為準</h1>
+          <p class="start-sub">影低貨架標價自動讀取單價同優惠，即時睇實「此貨要付」，埋單逐項核對唔怕收錯錢。</p>
+          <div class="steps">
+            <div class="step">
+              <span class="step-num">1</span>
+              <div><b>拍價錢牌自動填優惠組合</b><span>影相即自動讀單價及優惠（如 2件$28），預設選填優惠數量並顯示「此貨要付」。</span></div>
+            </div>
+            <div class="step">
+              <span class="step-num">2</span>
+              <div><b>多款貨品 AI 格價比併</b><span>去「格價」頁影幾款唔同 pack 數或容量嘅價錢牌，自動計邊款每100ml/每罐最抵。</span></div>
+            </div>
+            <div class="step">
+              <span class="step-num">3</span>
+              <div><b>熱感收據核對收銀機</b><span>收銀掃碼逐項對數，邊項收貴咗即刻標紅，仲有原圖證據隨時拎出嚟睇。</span></div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="start-shop-name">今次去邊間舖？</label>
+            <input class="input" id="start-shop-name" placeholder="例如：百佳、惠康、AEON、樓下超市" value="">
+          </div>
+          <div style="display:grid;gap:8px">
+            <button type="button" class="btn btn-tag btn-block" data-act="start-trip">開始購物</button>
+            <button type="button" class="btn btn-outline btn-block" data-act="load-demo">試用示範單（含 2件$28 價錢牌）</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const calc = calcTrip(trip);
+    const others = openTrips().length - 1;
+    let out = `
+      <div class="tag-card">
+        <div class="tag-top">
+          <div class="tag-shop">
+            <span class="tag-shop-name">${esc(trip.shop || '超市購物')}</span>
+            <span>· ${dateStr(trip.createdAt)}</span>
+          </div>
+          <button type="button" class="tag-edit-btn" data-act="edit-shop">更改店名</button>
+        </div>
+        <div class="tag-label">按價錢牌計算 · 應付總額</div>
+        <div class="tag-total-row">
+          <div class="tag-total"><span class="tag-curr">HK$</span>${r2(calc.net).toFixed(2)}</div>
+          ${calc.save > 0 ? `<span class="tag-save">已慳 ${moneyShort(calc.save)}</span>` : ''}
+        </div>
+        <div class="tag-foot">
+          <span>${trip.items.length} 項貨品 · 共 ${fmtNum(calc.count)} 件</span>
+          <span class="barcode" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="shop-actions">
+        <button type="button" class="btn btn-primary" data-act="open-receipt" data-id="${trip.id}">查看收據 / 埋單核對</button>
+        <button type="button" class="btn btn-outline" data-act="finish-trip" data-id="${trip.id}">完成購物</button>
+      </div>
+    `;
+
+    if (others > 0) {
+      out += `<div class="banner" style="background:var(--card);color:var(--muted);border-color:var(--line)"><span>另有 ${others} 張進行中購物單</span><button type="button" class="btn btn-soft btn-sm" data-act="tab" data-tab="receipts">去收據頁切換</button></div>`;
+    }
+
+    out += `<div class="section-head"><span>購物籃（${trip.items.length}）</span><button type="button" style="color:var(--promo);font-weight:700;font-size:12px" data-act="tab" data-tab="compare">唔知邊款抵？去格價 →</button></div>`;
+
+    if (trip.items.length === 0) {
+      out += `
+        <div class="card" style="padding:26px 16px;text-align:center;color:var(--muted)">
+          <div style="font-weight:700;color:var(--ink);margin-bottom:4px">購物籃未有貨品</div>
+          <div style="font-size:13px">按下方黃色按鈕影低價錢牌，自動幫你計好優惠！</div>
+        </div>
+      `;
+    } else {
+      out += `<div class="item-list">${calc.lines.map(ln => itemRow(ln)).join('')}</div>`;
+    }
+    return out;
+  }
+
+  function itemRow(ln) {
+    const it = ln.it;
+    const pLab = promoLabel(it.promo);
+    const note = explainLine(it, ln);
+    const hasSave = ln.save > 0.004;
+    return `
+      <div class="item-card">
+        <div class="item-top">
+          <button type="button" class="thumb" data-act="view-photo" data-id="${it.id}" ${it.photoId ? `data-photo="${it.photoId}"` : ''} aria-label="查看價錢牌相片">
+            ${it.photoId ? '<span style="font-size:11px">載入中</span>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 15l-5-5L5 19"/></svg>'}
+          </button>
+          <div class="item-info">
+            <div class="item-name-row">
+              <div class="item-name">${esc(it.name || '未命名貨品')}</div>
+              <button type="button" class="btn btn-soft btn-sm" style="min-height:30px;padding:0 9px;font-size:12px;flex-shrink:0" data-act="edit-item" data-id="${it.id}">編輯</button>
+            </div>
+            <div class="item-meta">
+              <span class="mono">單價 ${moneyShort(it.price)}</span>
+              ${pLab ? `<span class="pill pill-promo">${esc(pLab)}</span>` : ''}
+              ${ln.pooled ? `<span class="pill pill-pool">混合計</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="item-pay-bar">
+          <div class="stepper" aria-label="數量加減">
+            <button type="button" class="step-btn" data-act="dec-qty" data-id="${it.id}" aria-label="減少數量">−</button>
+            <span class="step-val">${fmtNum(it.qty)}</span>
+            <button type="button" class="step-btn" data-act="inc-qty" data-id="${it.id}" aria-label="增加數量">＋</button>
+          </div>
+          <div class="pay-box">
+            <div class="pay-main">
+              <span class="pay-label">此貨要付 =</span>
+              ${hasSave ? `<span class="pay-strike">${moneyShort(ln.gross)}</span>` : ''}
+              <span class="pay-amount">${money(ln.net)}</span>
+            </div>
+            <div class="pay-note ${hasSave ? 'saved' : ''}">${esc(note)}${hasSave ? `（慳 ${moneyShort(ln.save)}）` : ''}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ==================== VIEW 2: COMPARE (格價) ==================== */
+  function viewCompare() {
+    const items = S.compare;
+    let out = `
+      <div class="cmp-hero">
+        <h2>格價比併（多款價錢牌比較）</h2>
+        <p>先影低 2 款或以上價錢牌（唔同 pack 數、唔同容量、唔同牌子或優惠），系統自動計每 100ml / 每罐邊款最抵，揀啱一鍵加入購物簿。</p>
+        <div class="cmp-btn-grid">
+          <label class="btn btn-tag" for="in-cmp-cam">📷 拍價錢牌</label>
+          <label class="btn btn-outline" for="in-cmp-gal">🖼️ 相簿選多張</label>
+          <button type="button" class="btn btn-soft" data-act="cmp-add-manual">＋ 手動加入一款</button>
+          <button type="button" class="btn btn-soft" data-act="cmp-load-demo">✨ 試用汽水格價示範</button>
+        </div>
+      </div>
+    `;
+
+    if (items.length === 0) {
+      out += `
+        <div class="card" style="padding:26px 16px;text-align:center;color:var(--muted)">
+          <div style="font-weight:700;color:var(--ink);margin-bottom:6px">未有格價貨品</div>
+          <div style="font-size:13px;line-height:1.6">試下按「試用汽水格價示範」睇下 4 罐裝、8 罐裝同唔同容量點樣自動比併，或者直接影兩張價錢牌！</div>
+        </div>
+      `;
+      return out;
+    }
+
+    if (items.length >= 2) {
+      const res = analyzeCompare(items, S.compareMode);
+      const best = res.best;
+
+      out += `
+        <div class="mode-pills" role="tablist" aria-label="比較基準">
+          <button type="button" class="mode-pill ${S.compareMode === 'auto' ? 'active' : ''}" data-act="cmp-mode" data-mode="auto">自動推薦</button>
+          <button type="button" class="mode-pill ${S.compareMode === 'measure' ? 'active' : ''}" data-act="cmp-mode" data-mode="measure">按容量 (每100ml/g)</button>
+          <button type="button" class="mode-pill ${S.compareMode === 'piece' ? 'active' : ''}" data-act="cmp-mode" data-mode="piece">按每小件 (每罐/支)</button>
+          <button type="button" class="mode-pill ${S.compareMode === 'total' ? 'active' : ''}" data-act="cmp-mode" data-mode="total">按總實付價</button>
+        </div>
+      `;
+
+      if (best) {
+        const u = best.it.packUnit || '件';
+        out += `
+          <div class="cmp-winner">
+            <div class="cmp-winner-head">
+              <span>🏆 最抵推介（${esc(res.metricLabel)}）</span>
+              <span class="mono">#1 / 共 ${res.ranked.length} 款</span>
+            </div>
+            <div class="cmp-winner-name">${esc(best.it.name || '未命名貨品')}</div>
+            <div class="cmp-winner-metrics">
+              ${best.per100 !== null ? `<span class="cmp-metric-chip mono">${esc(best.baseLabel)} ${money(best.per100)}</span>` : ''}
+              <span class="cmp-metric-chip mono">每${esc(u)} ${money(best.perPiece)}</span>
+              <span class="cmp-metric-chip mono">此款要付 ${money(best.line.net)}</span>
+            </div>
+            <div class="cmp-ai-box">
+              <b>🤖 格價分析：</b>${esc(S.compareAiNote || res.summary)}
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-primary" style="flex:1" data-act="cmp-pick" data-id="${best.it.id}">✓ 選購此款 → 加入購物簿</button>
+              <button type="button" class="btn btn-outline" style="background:rgba(255,255,255,0.65);color:#1A1806;border-color:rgba(26,24,6,0.2)" data-act="cmp-ai-deep" ${S.compareAiLoading ? 'disabled' : ''}>
+                ${S.compareAiLoading ? '<span class="spinner"></span> 分析中' : 'AI 深度點評'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      out += `
+        <div class="section-head">
+          <span>所有比併款式（由最抵排列）</span>
+          <button type="button" style="color:var(--promo);font-weight:700;font-size:12px" data-act="cmp-clear">清空清單</button>
+        </div>
+      `;
+
+      res.ranked.forEach(r => {
+        out += compareItemCard(r, res.metricLabel);
+      });
+    } else {
+      out += `
+        <div class="banner" style="background:var(--card);color:var(--ink);border-color:var(--line)">
+          <span>已加入 1 款貨品，再拍或加入多 1 款即可即時格價比較！</span>
+          <button type="button" style="color:var(--promo);font-weight:700;font-size:12px" data-act="cmp-clear">清空</button>
+        </div>
+      `;
+      const res = analyzeCompare(items, S.compareMode);
+      res.ranked.forEach(r => {
+        out += compareItemCard(r, res.metricLabel, true);
+      });
+    }
+
+    return out;
+  }
+
+  function compareItemCard(r, metricLabel, singleOnly = false) {
+    const it = r.it;
+    const pLab = promoLabel(it.promo);
+    const u = it.packUnit || '件';
+    const isBest = !singleOnly && r.rank === 1;
+    const specText = [
+      num(it.packCount, 1) > 1 ? `${fmtNum(it.packCount)}${u}/件` : `1${u}/件`,
+      num(it.unitSize, 0) > 0 && it.sizeUnit !== '無' ? `每${u} ${fmtNum(it.unitSize)}${it.sizeUnit}` : ''
+    ].filter(Boolean).join(' · ');
+
+    return `
+      <div class="cmp-rank-card ${isBest ? 'best' : ''}">
+        <div class="item-top">
+          <button type="button" class="thumb" data-act="cmp-view-photo" data-id="${it.id}" ${it.photoId ? `data-photo="${it.photoId}"` : ''}>
+            ${it.photoId ? '<span style="font-size:11px">載入中</span>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 15l-5-5L5 19"/></svg>'}
+          </button>
+          <div class="item-info">
+            <div class="item-name-row">
+              <div class="item-name">
+                ${!singleOnly ? `<span class="pill ${isBest ? 'pill-ok' : 'pill-pool'}" style="margin-right:5px">${isBest ? '🏆 #1 最抵' : '#' + r.rank + (r.diffPct > 0 ? ' 貴 ' + r.diffPct + '%' : '')}</span>` : ''}
+                ${esc(it.name || '未命名貨品')}
+              </div>
+              <div style="display:flex;gap:4px;flex-shrink:0">
+                <button type="button" class="btn btn-soft btn-sm" style="min-height:28px;padding:0 8px;font-size:12px" data-act="cmp-edit" data-id="${it.id}">編輯</button>
+                <button type="button" class="btn btn-danger btn-sm" style="min-height:28px;padding:0 8px;font-size:12px" data-act="cmp-del" data-id="${it.id}">✕</button>
+              </div>
+            </div>
+            <div class="item-meta">
+              <span class="mono">單價 ${moneyShort(it.price)}</span>
+              ${pLab ? `<span class="pill pill-promo">${esc(pLab)}</span>` : ''}
+              ${specText ? `<span class="pill pill-pool">${esc(specText)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+
+        ${!singleOnly ? `
+          <div class="cmp-bar-track">
+            <div class="cmp-bar-fill ${isBest ? 'best' : ''}" style="width:${r.pctBar}%"></div>
+          </div>
+        ` : ''}
+
+        <div class="cmp-specs-grid">
+          <div>
+            <span>${esc(r.baseLabel || '每100ml')}</span>
+            <b>${r.per100 !== null ? moneyShort(r.per100) : '—'}</b>
+          </div>
+          <div>
+            <span>每${esc(u)}</span>
+            <b>${moneyShort(r.perPiece)}</b>
+          </div>
+          <div>
+            <span>共${fmtNum(r.totalPieces)}${esc(u)} 要付</span>
+            <b>${moneyShort(r.line.net)}</b>
+          </div>
+        </div>
+
+        <div class="item-pay-bar" style="margin-top:8px">
+          <div class="stepper">
+            <button type="button" class="step-btn" data-act="cmp-dec" data-id="${it.id}">−</button>
+            <span class="step-val">${fmtNum(it.qty)}</span>
+            <button type="button" class="step-btn" data-act="cmp-inc" data-id="${it.id}">＋</button>
+          </div>
+          <button type="button" class="btn ${isBest ? 'btn-ok' : 'btn-outline'} btn-sm" data-act="cmp-pick" data-id="${it.id}">
+            ✓ 選購此款 → 加入購物簿
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ==================== VIEW 3: RECEIPTS ==================== */
+  function viewReceipts() {
+    if (S.trips.length === 0) {
+      return `
+        <div class="card" style="padding:32px 16px;text-align:center;color:var(--muted)">
+          <div style="font-weight:700;color:var(--ink);margin-bottom:6px">未有購物收據</div>
+          <div style="font-size:13px;margin-bottom:14px">去「購物中」開始新單或試用示範單。</div>
+          <button type="button" class="btn btn-tag btn-sm" data-act="tab" data-tab="shop">去購物中</button>
+        </div>
+      `;
+    }
+
+    const groups = new Map();
+    S.trips.forEach(t => {
+      const mk = monthKey(t.createdAt);
+      if (!groups.has(mk)) groups.set(mk, []);
+      groups.get(mk).push(t);
+    });
+
+    let out = '';
+    groups.forEach((list, mk) => {
+      const mTotal = r2(list.reduce((s, t) => s + tripTotal(t), 0));
+      out += `<div class="month-group"><div class="month-head"><span>${mk}</span><span class="mono">合計 ${money(mTotal)}</span></div>`;
+      list.forEach(t => {
+        const c = calcTrip(t);
+        const diff = (t.paid !== null && t.paid !== undefined && t.paid !== '') ? r2(num(t.paid) - c.net) : 0;
+        let badge = t.status === 'open'
+          ? '<span class="pill pill-tag">進行中</span>'
+          : '<span class="pill pill-ok">已完成</span>';
+        if (Math.abs(diff) >= 0.01) {
+          badge += ` <span class="pill pill-promo">差 ${diff > 0 ? '+' : ''}${moneyShort(diff)}</span>`;
+        }
+        out += `
+          <button type="button" class="receipt-card" data-act="open-receipt" data-id="${t.id}">
+            <div style="min-width:0">
+              <div style="font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <span>${esc(t.shop || '超市購物')}</span> ${badge}
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:3px">
+                ${dateStr(t.createdAt)} ${timeStr(t.createdAt)} · ${t.items.length} 項${c.save > 0 ? ` · 慳 ${moneyShort(c.save)}` : ''}
+              </div>
+            </div>
+            <div class="mono" style="font-weight:800;font-size:17px;flex-shrink:0">${money(tripTotal(t))}</div>
+          </button>
+        `;
+      });
+      out += `</div>`;
+    });
+    return out;
+  }
+
+  /* ==================== VIEW 4: MONTHLY SUMMARY ==================== */
+  function viewSummary() {
+    const now = new Date();
+    const curMonth = monthKey(now.getTime());
+    const curYear = String(now.getFullYear());
+
+    let thisMonthSpend = 0, thisMonthSave = 0, thisMonthCount = 0;
+    let thisYearSpend = 0, thisYearCount = 0;
+    const byMonth = new Map();
+
+    S.trips.forEach(t => {
+      const mk = monthKey(t.createdAt);
+      const spend = tripTotal(t);
+      const save = calcTrip(t).save;
+      if (mk === curMonth) { thisMonthSpend += spend; thisMonthSave += save; thisMonthCount++; }
+      if (mk.startsWith(curYear)) { thisYearSpend += spend; thisYearCount++; }
+      if (!byMonth.has(mk)) byMonth.set(mk, { total: 0, save: 0, trips: 0, shops: new Map() });
+      const rec = byMonth.get(mk);
+      rec.total = r2(rec.total + spend);
+      rec.save = r2(rec.save + save);
+      rec.trips++;
+      const sName = t.shop || '超市購物';
+      if (!rec.shops.has(sName)) rec.shops.set(sName, { total: 0, count: 0, save: 0 });
+      const sr = rec.shops.get(sName);
+      sr.total = r2(sr.total + spend);
+      sr.count++;
+      sr.save = r2(sr.save + save);
+    });
+
+    const maxMonth = Math.max(1, ...Array.from(byMonth.values()).map(m => m.total));
+
+    let out = `
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">本月開支（${curMonth}）</div>
+          <div class="kpi-val">${moneyShort(thisMonthSpend)}</div>
+          <div class="kpi-sub">${thisMonthCount} 次 · 慳 ${moneyShort(thisMonthSave)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">${curYear} 年累計</div>
+          <div class="kpi-val">${moneyShort(thisYearSpend)}</div>
+          <div class="kpi-sub">共 ${thisYearCount} 張收據</div>
+        </div>
+      </div>
+    `;
+
+    if (byMonth.size === 0) {
+      out += `<div class="card" style="padding:24px;text-align:center;color:var(--muted)">未有開支記錄</div>`;
+    } else {
+      out += `<div class="section-head"><span>每月開支明細（按月份展開）</span></div>`;
+      Array.from(byMonth.entries()).sort((a, b) => b[0].localeCompare(a[0])).forEach(([mk, rec]) => {
+        const pct = Math.max(6, Math.round((rec.total / maxMonth) * 100));
+        out += `
+          <details class="month-bar-details" ${mk === curMonth ? 'open' : ''}>
+            <summary>
+              <div class="bar-row">
+                <span>${mk}（${rec.trips} 次）</span>
+                <span class="mono">${money(rec.total)}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            </summary>
+            <div class="shop-breakdown">
+              ${Array.from(rec.shops.entries()).sort((a, b) => b[1].total - a[1].total).map(([sn, sr]) => `
+                <div class="shop-breakdown-row">
+                  <span>${esc(sn)}（${sr.count}次${sr.save > 0 ? ' · 慳' + moneyShort(sr.save) : ''}）</span>
+                  <span class="mono" style="font-weight:700">${money(sr.total)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </details>
+        `;
+      });
+
+      out += `<div style="margin-top:14px"><button type="button" class="btn btn-outline btn-block" data-act="csv-all">匯出全部收據（CSV）</button></div>`;
+    }
+    return out;
+  }
+
+  /* ==================== ITEM EDITOR MODAL (SHOP & COMPARE) ==================== */
+  function openEditor({ mode = 'shop', item = null, autoPhotoData = null, autoAI = false }) {
+    const isNew = !item;
+    const base = item ? clone(item) : {
+      id: uid36(),
+      name: '',
+      price: '',
+      qty: 1,
+      promo: { type: 'none', n: 2, m: 1, x: '', d: 8, group: '' },
+      photoId: null,
+      at: Date.now(),
+      pos: null,
+      // Compare fields
+      packCount: 1,
+      packUnit: '罐',
+      unitSize: '',
+      sizeUnit: 'ml'
+    };
+    if (!base.promo) base.promo = { type: 'none', n: 2, m: 1, x: '', d: 8, group: '' };
+
+    S.editor = {
+      mode, // 'shop' | 'compare'
+      isNew,
+      item: base,
+      tempPhotoData: autoPhotoData || null,
+      aiLoading: false,
+      userTouchedQty: !isNew
+    };
+
+    const existingGroups = mode === 'shop' && currentTrip()
+      ? [...new Set(currentTrip().items.map(i => i.promo?.group).filter(Boolean))]
+      : [];
+
+    openLayer(`
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3 class="sheet-title">${mode === 'compare' ? (isNew ? '加入格價貨品' : '編輯格價貨品') : (isNew ? '拍價錢牌 / 加貨品' : '編輯貨品')}</h3>
+          <button type="button" class="btn btn-soft btn-sm" data-act="close-layer" data-id="layer-editor">關閉</button>
+        </div>
+        <div class="sheet-body" id="editor-body">
+          <div class="photo-box" id="ed-photo-box" data-act="ed-view-photo">
+            <span style="font-size:13px">未拍價錢牌相片</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+            <label class="btn btn-tag btn-sm" for="in-cam">📷 拍價錢牌</label>
+            <label class="btn btn-outline btn-sm" for="in-gal">🖼️ 從相簿選</label>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:14px">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1" id="ed-ai-btn" data-act="ed-ai">
+              ✨ 由相片自動讀取單價及優惠
+            </button>
+            ${!S.settings.apiKey ? `<button type="button" class="btn btn-soft btn-sm" data-act="ed-sim-tag" title="無需 API Key 即時測試自動讀取與2件$28預設優惠">試用模擬讀取</button>` : ''}
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="ed-name">貨品名稱</label>
+            <input class="input" id="ed-name" placeholder="例如：維他奶 250ml 6包裝" value="${esc(base.name)}">
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label class="field-label" for="ed-price">原價 / 單價 (HK$)</label>
+              <input class="input mono" id="ed-price" type="number" step="0.01" inputmode="decimal" placeholder="20.00" value="${base.price === '' ? '' : esc(base.price)}">
+            </div>
+            <div class="field">
+              <label class="field-label">購買數量</label>
+              <div style="display:flex;align-items:center;gap:6px">
+                <button type="button" class="btn btn-outline btn-sm" style="width:42px;padding:0;font-size:18px" data-act="ed-dec">−</button>
+                <input class="input mono" id="ed-qty" type="number" step="0.01" inputmode="decimal" style="text-align:center" value="${esc(base.qty)}">
+                <button type="button" class="btn btn-outline btn-sm" style="width:42px;padding:0;font-size:18px" data-act="ed-inc">＋</button>
+              </div>
+            </div>
+          </div>
+
+          ${mode === 'compare' ? `
+            <div class="card" style="padding:10px 12px;margin-bottom:12px;background:var(--card-2)">
+              <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px">格價規格（每件/每排內含數量及容量）</div>
+              <div class="row-2">
+                <div class="field" style="margin-bottom:6px">
+                  <label class="field-label" for="ed-pack-count">每件含幾多罐/支</label>
+                  <div style="display:flex;gap:6px">
+                    <input class="input input-sm mono" id="ed-pack-count" type="number" min="1" step="1" value="${esc(base.packCount || 1)}">
+                    <input class="input input-sm" id="ed-pack-unit" style="width:66px;text-align:center" placeholder="罐" value="${esc(base.packUnit || '罐')}">
+                  </div>
+                </div>
+                <div class="field" style="margin-bottom:6px">
+                  <label class="field-label" for="ed-unit-size">每罐/每支容量</label>
+                  <div style="display:flex;gap:6px">
+                    <input class="input input-sm mono" id="ed-unit-size" type="number" step="0.1" inputmode="decimal" placeholder="330" value="${esc(base.unitSize ?? '')}">
+                    <select class="input input-sm" id="ed-size-unit" style="width:74px;padding:4px 6px">
+                      ${['ml', 'L', 'g', 'kg', '片/抽', '無'].map(u => `<option value="${u}" ${base.sizeUnit === u ? 'selected' : ''}>${u}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="field">
+            <label class="field-label">價錢牌優惠組合（選取後會自動預設優惠數量）</label>
+            <div class="promo-pills" id="ed-promo-pills">
+              ${PROMOS.map(p => `<button type="button" class="promo-pill ${base.promo.type === p.type ? 'active' : ''}" data-act="ed-promo" data-type="${p.type}">${p.label}</button>`).join('')}
+            </div>
+            <div id="ed-promo-sub"></div>
+            <datalist id="ed-groups">${existingGroups.map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+          </div>
+
+          <!-- Prominent Live "此貨要付" Preview Card -->
+          <div class="editor-pay-card" id="ed-preview-card">
+            <div class="editor-pay-left">
+              <div class="stepper" style="background:rgba(255,255,255,0.75);border-color:rgba(26,24,6,0.2)">
+                <button type="button" class="step-btn" style="color:#1A1806" data-act="ed-dec">−</button>
+                <span class="step-val" style="color:#1A1806" id="ed-prev-qty">${fmtNum(base.qty)}</span>
+                <button type="button" class="step-btn" style="color:#1A1806" data-act="ed-inc">＋</button>
+              </div>
+            </div>
+            <div class="editor-pay-right">
+              <div class="editor-pay-title">此貨要付</div>
+              <div class="editor-pay-val" id="ed-prev-net">HK$0.00</div>
+              <div class="editor-pay-sub" id="ed-prev-note">輸入單價即可即時計算</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px">
+            ${!isNew ? `<button type="button" class="btn btn-danger" data-act="ed-del">刪除</button>` : ''}
+            <button type="button" class="btn btn-primary" style="flex:1" data-act="ed-save">
+              ${mode === 'compare' ? (isNew ? '加入格價清單' : '儲存格價修改') : (isNew ? '加入購物籃' : '儲存修改')}
+            </button>
+          </div>
+        </div>
+      </div>
+    `, 'layer-editor');
+
+    drawEditorPromoFields();
+    hydrateEditorPhoto();
+    updateEditorPreview();
+
+    const body = $('#editor-body');
+    body.addEventListener('input', e => {
+      if (e.target.id === 'ed-qty') S.editor.userTouchedQty = true;
+      if (e.target.id === 'ed-nfor-n' || e.target.id === 'ed-bogo-n' || e.target.id === 'ed-bogo-m') {
+        readEditorForm();
+        if (!S.editor.userTouchedQty) {
+          S.editor.item.qty = defaultQtyForPromo(S.editor.item.promo);
+          const qi = $('#ed-qty');
+          if (qi) qi.value = S.editor.item.qty;
+        }
+      }
+      updateEditorPreview();
+    });
+
+    if (autoAI && autoPhotoData) {
+      runEditorAI();
+    }
+  }
+
+  async function hydrateEditorPhoto() {
+    if (!S.editor) return;
+    const box = $('#ed-photo-box');
+    if (!box) return;
+    const src = S.editor.tempPhotoData || (S.editor.item.photoId ? await getPhoto(S.editor.item.photoId) : null);
+    if (src) {
+      box.innerHTML = `<img src="${src}" alt="價錢牌預覽">`;
+    } else {
+      box.innerHTML = `<span style="font-size:13px">未拍價錢牌相片（按下方拍照或相簿選取）</span>`;
+    }
+  }
+
+  function drawEditorPromoFields() {
+    if (!S.editor) return;
+    const p = S.editor.item.promo;
+    const slot = $('#ed-promo-sub');
+    if (!slot) return;
+    document.querySelectorAll('#ed-promo-pills .promo-pill').forEach(b => {
+      b.classList.toggle('active', b.dataset.type === p.type);
+    });
+
+    if (p.type === 'none') {
+      slot.innerHTML = '';
+      return;
+    }
+    if (p.type === 'nfor') {
+      slot.innerHTML = `
+        <div class="promo-sub">
+          <div class="inline-inputs">
+            <input class="input input-sm mono" id="ed-nfor-n" type="number" min="1" step="1" value="${esc(p.n ?? 2)}">
+            <span>件共 HK$</span>
+            <input class="input input-sm mono" id="ed-nfor-x" type="number" step="0.01" inputmode="decimal" placeholder="28" value="${esc(p.x ?? '')}">
+          </div>
+          ${S.editor.mode === 'shop' ? `
+            <div style="margin-top:8px">
+              <input class="input input-sm" id="ed-nfor-group" list="ed-groups" placeholder="任選組合標籤（可選，例如：飲品）" value="${esc(p.group || '')}">
+            </div>
+          ` : ''}
+          <div style="font-size:12px;color:var(--muted);margin-top:6px">例子：單價 $20，2件$28 → 買1件付$20、買2件付$28、買3件付$48。</div>
+        </div>
+      `;
+    } else if (p.type === 'bogo') {
+      slot.innerHTML = `
+        <div class="promo-sub">
+          <div class="inline-inputs">
+            <span>買</span>
+            <input class="input input-sm mono" id="ed-bogo-n" type="number" min="1" step="1" value="${esc(p.n ?? 1)}">
+            <span>送</span>
+            <input class="input input-sm mono" id="ed-bogo-m" type="number" min="1" step="1" value="${esc(p.m ?? 1)}">
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px">購買數量請輸入連贈品在內的總件數（例如買1送1預設填 2）。</div>
+        </div>
+      `;
+    } else if (p.type === 'pct') {
+      slot.innerHTML = `
+        <div class="promo-sub">
+          <div class="inline-inputs">
+            <input class="input input-sm mono" id="ed-pct-d" type="number" step="0.1" inputmode="decimal" value="${esc(p.d ?? 8)}">
+            <span>折（例如 8 = 付 80%，8.5 = 付 85%）</span>
+          </div>
+        </div>
+      `;
+    } else if (p.type === 'nth') {
+      slot.innerHTML = `
+        <div class="promo-sub">
+          <div class="inline-inputs">
+            <span>第2件</span>
+            <input class="input input-sm mono" id="ed-nth-d" type="number" step="0.1" inputmode="decimal" value="${esc(p.d ?? 5)}">
+            <span>折（半價請填 5）</span>
+          </div>
+        </div>
+      `;
+    } else if (p.type === 'off') {
+      slot.innerHTML = `
+        <div class="promo-sub">
+          <div class="inline-inputs">
+            <span>整項減 HK$</span>
+            <input class="input input-sm mono" id="ed-off-x" type="number" step="0.01" inputmode="decimal" value="${esc(p.x ?? 5)}">
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function readEditorForm() {
+    if (!S.editor) return null;
+    const it = S.editor.item;
+    it.name = ($('#ed-name')?.value || '').trim();
+    const rawP = $('#ed-price')?.value;
+    it.price = rawP === '' ? 0 : r2(num(rawP, 0));
+    it.qty = Math.max(0, r2(num($('#ed-qty')?.value, 1)));
+
+    if (S.editor.mode === 'compare') {
+      it.packCount = Math.max(1, Math.floor(num($('#ed-pack-count')?.value, 1)));
+      it.packUnit = ($('#ed-pack-unit')?.value || '罐').trim() || '罐';
+      const us = $('#ed-unit-size')?.value;
+      it.unitSize = us === '' ? '' : num(us, '');
+      it.sizeUnit = $('#ed-size-unit')?.value || 'ml';
+    }
+
+    const p = it.promo;
+    if (p.type === 'nfor') {
+      p.n = Math.max(1, Math.floor(num($('#ed-nfor-n')?.value, 2)));
+      p.x = r2(num($('#ed-nfor-x')?.value, 0));
+      p.group = ($('#ed-nfor-group')?.value || '').trim();
+    } else if (p.type === 'bogo') {
+      p.n = Math.max(1, Math.floor(num($('#ed-bogo-n')?.value, 1)));
+      p.m = Math.max(1, Math.floor(num($('#ed-bogo-m')?.value, 1)));
+    } else if (p.type === 'pct') {
+      p.d = num($('#ed-pct-d')?.value, 8);
+    } else if (p.type === 'nth') {
+      p.d = num($('#ed-nth-d')?.value, 5);
+    } else if (p.type === 'off') {
+      p.x = r2(num($('#ed-off-x')?.value, 0));
+    }
+    return it;
+  }
+
+  function updateEditorPreview() {
+    const it = readEditorForm();
+    if (!it) return;
+
+    let ln;
+    if (S.editor.mode === 'shop' && currentTrip()) {
+      const fakeItems = clone(currentTrip().items);
+      const idx = fakeItems.findIndex(x => x.id === it.id);
+      if (idx >= 0) fakeItems[idx] = clone(it);
+      else fakeItems.unshift(clone(it));
+      const calc = calcTrip({ items: fakeItems });
+      ln = calc.lines.find(l => l.it.id === it.id) || calcSingleItem(it);
+    } else {
+      ln = calcSingleItem(it);
+    }
+
+    const qEl = $('#ed-prev-qty');
+    const netEl = $('#ed-prev-net');
+    const noteEl = $('#ed-prev-note');
+    if (qEl) qEl.textContent = fmtNum(it.qty);
+    if (netEl) netEl.textContent = money(ln.net);
+    if (noteEl) {
+      const detail = explainLine(it, ln);
+      noteEl.textContent = detail + (ln.save > 0.004 ? `（已慳 ${moneyShort(ln.save)}）` : '');
+    }
+  }
+
+  function applyParsedToEditor(parsed) {
+    if (!S.editor || !parsed) return;
+    const it = S.editor.item;
+    if (parsed.name) it.name = parsed.name;
+    if (parsed.price !== null && parsed.price !== undefined) it.price = r2(parsed.price);
+    if (parsed.promo && parsed.promo.type) {
+      it.promo = {
+        type: parsed.promo.type,
+        n: parsed.promo.n ?? 2,
+        m: parsed.promo.m ?? 1,
+        x: parsed.promo.x ?? '',
+        d: parsed.promo.d ?? 8,
+        group: it.promo?.group || ''
+      };
+    } else {
+      it.promo = { type: 'none', n: 2, m: 1, x: '', d: 8, group: '' };
+    }
+    // Requirement (1): Auto-default qty to promo bundle quantity!
+    it.qty = defaultQtyForPromo(it.promo);
+    S.editor.userTouchedQty = false;
+
+    if (S.editor.mode === 'compare') {
+      if (parsed.packCount) it.packCount = parsed.packCount;
+      if (parsed.packUnit) it.packUnit = parsed.packUnit;
+      if (parsed.unitSize !== null && parsed.unitSize !== undefined) it.unitSize = parsed.unitSize;
+      if (parsed.sizeUnit) it.sizeUnit = parsed.sizeUnit;
+    }
+
+    // Update form DOM
+    if ($('#ed-name')) $('#ed-name').value = it.name;
+    if ($('#ed-price')) $('#ed-price').value = it.price;
+    if ($('#ed-qty')) $('#ed-qty').value = it.qty;
+    if ($('#ed-pack-count')) $('#ed-pack-count').value = it.packCount;
+    if ($('#ed-pack-unit')) $('#ed-pack-unit').value = it.packUnit;
+    if ($('#ed-unit-size')) $('#ed-unit-size').value = it.unitSize ?? '';
+    if ($('#ed-size-unit')) $('#ed-size-unit').value = it.sizeUnit || 'ml';
+
+    drawEditorPromoFields();
+    updateEditorPreview();
+  }
+
+  async function runEditorAI() {
+    if (!S.editor || S.editor.aiLoading) return;
+    const src = S.editor.tempPhotoData || (S.editor.item.photoId ? await getPhoto(S.editor.item.photoId) : null);
+    if (!src) {
+      toast('請先拍下或選取價錢牌相片');
+      return;
+    }
+    if (!S.settings.apiKey) {
+      toast('未設定 Gemini API Key，請到右上角 ⚙️ 設定或按「試用模擬讀取」');
+      return;
+    }
+
+    S.editor.aiLoading = true;
+    const btn = $('#ed-ai-btn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> AI 讀取價錢牌中…'; }
+
+    const t0 = performance.now();
+    try {
+      const parsed = await aiReadTag(src, S.editor.mode === 'compare');
+      const sec = ((performance.now() - t0) / 1000).toFixed(1);
+      applyParsedToEditor(parsed);
+      const pLab = promoLabel(S.editor.item.promo);
+      toast(pLab ? `已讀取（${sec}秒）！預設數量 ${S.editor.item.qty}（${pLab}）` : `已讀取價錢牌（${sec}秒），請核對`);
+    } catch (err) {
+      const msg = String(err?.message || '');
+      if (msg.startsWith('BAD_API_KEY')) toast('API Key 驗證失敗，請到 ⚙️ 檢查或測試連線');
+      else if (msg === 'RATE_LIMIT') toast('AI 讀取太頻密，請稍候再試');
+      else if (msg.toLowerCase().includes('fetch')) toast('連線失敗（請檢查網絡或 VPN 地區）');
+      else toast('未能自動讀取：' + msg.slice(0, 60));
+    } finally {
+      if (S.editor) S.editor.aiLoading = false;
+      if (btn) { btn.disabled = false; btn.innerHTML = '✨ 由相片自動讀取單價及優惠'; }
+    }
+  }
+
+  async function saveEditor() {
+    const it = readEditorForm();
+    if (!it) return;
+    if (!it.name && it.price <= 0) {
+      toast('請至少輸入貨品名稱或單價');
+      return;
+    }
+    if (!it.name) it.name = '未命名貨品';
+
+    // Save photo if new photo captured
+    if (S.editor.tempPhotoData) {
+      const oldPid = it.photoId;
+      it.photoId = await savePhoto(S.editor.tempPhotoData, it.id);
+      if (oldPid) await deletePhoto(oldPid);
+    }
+
+    if (S.editor.mode === 'compare') {
+      const idx = S.compare.findIndex(x => x.id === it.id);
+      if (idx >= 0) S.compare[idx] = it;
+      else S.compare.push(it);
+      S.compareAiNote = '';
+      await persistCompare();
+      closeLayer('layer-editor');
+      toast('已更新格價清單');
+      render();
+      return;
+    }
+
+    // Shop mode
+    let trip = currentTrip();
+    if (!trip) {
+      trip = { id: uid36(), shop: '超市購物', createdAt: Date.now(), updatedAt: Date.now(), status: 'open', paid: null, items: [] };
+    }
+    const idx = trip.items.findIndex(x => x.id === it.id);
+    if (idx >= 0) trip.items[idx] = it;
+    else trip.items.unshift(it);
+    await persistTrip(trip);
+    closeLayer('layer-editor');
+    const ln = calcTrip(trip).lines.find(l => l.it.id === it.id);
+    toast(`已加入「${it.name}」（此貨要付 ${money(ln ? ln.net : 0)}）`);
+    render();
+  }
+
+  /* ==================== RECEIPT MODAL ==================== */
+  function openReceipt(tripId) {
+    S.activeReceiptId = tripId;
+    S.checkMode = false;
+    openLayer(`
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3 class="sheet-title">價錢牌收據 / 埋單核對</h3>
+          <button type="button" class="btn btn-soft btn-sm" data-act="close-layer" data-id="layer-receipt">關閉</button>
+        </div>
+        <div class="sheet-body" id="receipt-body"></div>
+      </div>
+    `, 'layer-receipt');
+    drawReceipt();
+  }
+
+  function drawReceipt() {
+    const body = $('#receipt-body');
+    const trip = S.trips.find(t => t.id === S.activeReceiptId);
+    if (!body || !trip) return;
+
+    const calc = calcTrip(trip);
+    let mismatchCount = 0;
+
+    const itemsHtml = calc.lines.map(ln => {
+      const it = ln.it;
+      const pLab = promoLabel(it.promo);
+      const hasPos = it.pos !== null && it.pos !== undefined && it.pos !== '';
+      const posDiff = hasPos ? r2(num(it.pos) - ln.net) : 0;
+      const isMis = hasPos && Math.abs(posDiff) >= 0.01;
+      if (isMis) mismatchCount++;
+
+      return `
+        <div class="paper-item ${isMis ? 'mismatch' : ''}">
+          <div class="paper-row" style="font-weight:700">
+            <span style="min-width:0;word-break:break-word">
+              ${it.photoId ? `<button type="button" class="paper-photo-btn" data-act="rcp-photo" data-id="${it.id}">相</button>` : ''}
+              ${esc(it.name)}
+            </span>
+            <span style="flex-shrink:0">${r2(ln.net).toFixed(2)}</span>
+          </div>
+          <div class="paper-row" style="font-size:12px;opacity:0.72">
+            <span>${fmtNum(it.qty)} × ${r2(it.price).toFixed(2)}</span>
+            <span>原價 ${r2(ln.gross).toFixed(2)}</span>
+          </div>
+          ${pLab ? `<div class="paper-row" style="font-size:12px;color:#C62D27;font-weight:700"><span>優惠：${esc(pLab)}${ln.pooled ? ' (混合計)' : ''}</span><span>${ln.save > 0 ? '-' + r2(ln.save).toFixed(2) : ''}</span></div>` : ''}
+          ${S.checkMode ? `
+            <div class="paper-pos-row">
+              <span>收銀機收 $</span>
+              <input class="paper-pos-input" type="number" step="0.01" inputmode="decimal" data-pos-id="${it.id}" value="${hasPos ? esc(it.pos) : ''}" placeholder="${r2(ln.net).toFixed(2)}">
+              ${hasPos ? (isMis
+                ? `<span style="color:#C62D27;font-weight:800">${posDiff > 0 ? '多收 $' + posDiff.toFixed(2) : '少收 $' + Math.abs(posDiff).toFixed(2)}</span>`
+                : `<span style="color:#2B7A4B;font-weight:800">✓ 相符</span>`) : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+
+    const hasPaid = trip.paid !== null && trip.paid !== undefined && trip.paid !== '';
+    const paidDiff = hasPaid ? r2(num(trip.paid) - calc.net) : 0;
+
+    body.innerHTML = `
+      <div class="paper">
+        <div class="paper-center">
+          <div style="font-size:18px;font-weight:800;font-family:var(--font-sans)">${esc(trip.shop || '超市購物')}</div>
+          <div style="font-size:12px;opacity:0.75;margin-top:2px">${dateStr(trip.createdAt)} ${timeStr(trip.createdAt)} · 單號 ${trip.id.slice(-6).toUpperCase()}</div>
+          <div style="font-size:11px;margin-top:4px;font-weight:700">*** 按店內價錢牌計算 ***</div>
+        </div>
+        <div class="paper-dash"></div>
+        ${itemsHtml || '<div class="paper-center" style="padding:12px 0;opacity:0.6">沒有貨品</div>'}
+        <div class="paper-dash"></div>
+        <div class="paper-row"><span>原價合計</span><span>HK$${calc.gross.toFixed(2)}</span></div>
+        <div class="paper-row" style="color:#C62D27"><span>優惠節省</span><span>-HK$${calc.save.toFixed(2)}</span></div>
+        <div class="paper-row" style="font-size:17px;font-weight:800;margin-top:4px"><span>應付（價錢牌）</span><span>HK$${calc.net.toFixed(2)}</span></div>
+        <div class="paper-row" style="font-size:12px;opacity:0.75"><span>總件數</span><span>${fmtNum(calc.count)} 件（${trip.items.length} 項）</span></div>
+        <div class="paper-dash"></div>
+        <div class="paper-row" style="align-items:center">
+          <span style="font-weight:700">收銀實付 HK$</span>
+          <input class="paper-pos-input" style="width:110px;text-align:right;font-weight:700" id="rcp-paid" type="number" step="0.01" inputmode="decimal" placeholder="${calc.net.toFixed(2)}" value="${hasPaid ? esc(trip.paid) : ''}">
+        </div>
+        ${hasPaid ? `
+          <div class="paper-row" style="margin-top:6px;font-weight:800;color:${Math.abs(paidDiff) < 0.01 ? '#2B7A4B' : '#C62D27'}">
+            <span>核對結果</span>
+            <span>${Math.abs(paidDiff) < 0.01 ? '✓ 完全相符' : (paidDiff > 0 ? '多付 HK$' + paidDiff.toFixed(2) : '少付 HK$' + Math.abs(paidDiff).toFixed(2))}</span>
+          </div>
+        ` : ''}
+        ${mismatchCount > 0 ? `<div style="margin-top:6px;font-size:12px;color:#C62D27;font-weight:800">⚠️ 共有 ${mismatchCount} 項收銀機價錢與價錢牌不符</div>` : ''}
+        <div class="paper-dash"></div>
+        <div class="paper-center" style="font-size:11px;opacity:0.65;font-family:var(--font-sans)">
+          此清單由顧客按價錢牌自行記錄，並非店舖發出的正式收據。
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+        <button type="button" class="btn ${S.checkMode ? 'btn-ok' : 'btn-tag'}" data-act="toggle-check">
+          ${S.checkMode ? '✓ 完成核對' : '🔍 逐項核對收銀機'}
+        </button>
+        ${trip.status === 'open'
+          ? `<button type="button" class="btn btn-primary" data-act="finish-trip" data-id="${trip.id}">完成購物</button>`
+          : `<button type="button" class="btn btn-outline" data-act="reopen-trip" data-id="${trip.id}">重新開啟</button>`}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button type="button" class="btn btn-outline btn-sm" data-act="csv-one" data-id="${trip.id}">匯出 CSV</button>
+        <button type="button" class="btn btn-danger btn-sm" data-act="del-trip" data-id="${trip.id}">刪除此收據</button>
+      </div>
+    `;
+
+    $('#rcp-paid')?.addEventListener('change', async e => {
+      const v = e.target.value.trim();
+      trip.paid = v === '' ? null : r2(num(v, 0));
+      await persistTrip(trip);
+      drawReceipt();
+      render();
+    });
+
+    body.querySelectorAll('[data-pos-id]').forEach(inp => {
+      inp.addEventListener('change', async e => {
+        const it = trip.items.find(x => x.id === e.target.dataset.posId);
+        if (!it) return;
+        const v = e.target.value.trim();
+        it.pos = v === '' ? null : r2(num(v, 0));
+        await persistTrip(trip);
+        drawReceipt();
+      });
+    });
+  }
+
+  /* ==================== SETTINGS MODAL ==================== */
+  function openSettings() {
+    openLayer(`
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3 class="sheet-title">設定與 AI 讀取</h3>
+          <button type="button" class="btn btn-soft btn-sm" data-act="close-layer" data-id="layer-settings">關閉</button>
+        </div>
+        <div class="sheet-body">
+          <div class="card" style="padding:14px;margin-bottom:12px">
+            <div style="font-weight:800;margin-bottom:4px">🤖 Gemini AI 價錢牌自動讀取</div>
+            <p style="font-size:13px;color:var(--muted);margin:0 0 10px">
+              輸入 Google AI Studio 免費 Gemini API Key，影低真實價錢牌後即可自動讀取名稱、原價、優惠組合、pack 數及容量（Key 只會儲存在你的瀏覽器本機）。
+            </p>
+            <div class="field">
+              <label class="field-label" for="set-key">Gemini API Key</label>
+              <input class="input mono" id="set-key" type="password" placeholder="AQ.Ab... 或 AIza..." value="${esc(S.settings.apiKey)}">
+            </div>
+            <div class="field" style="margin-bottom:10px">
+              <label class="field-label" for="set-model">AI 模型</label>
+              <select class="input" id="set-model">
+                <option value="gemini-3.5-flash-lite" ${S.settings.model === 'gemini-3.5-flash-lite' ? 'selected' : ''}>gemini-3.5-flash-lite（極速讀價錢牌・推薦）</option>
+                <option value="gemini-helium" ${S.settings.model === 'gemini-helium' ? 'selected' : ''}>gemini-helium（高速高精度・支援 MINIMAL）</option>
+                <option value="gemini-3.8-flash" ${S.settings.model === 'gemini-3.8-flash' ? 'selected' : ''}>gemini-3.8-flash（均衡快速・最低 LOW）</option>
+                <option value="gemini-4-neon" ${S.settings.model === 'gemini-4-neon' ? 'selected' : ''}>gemini-4-neon（旗艦 Neon・最低 LOW）</option>
+                <option value="gemini-flash-latest" ${S.settings.model === 'gemini-flash-latest' ? 'selected' : ''}>gemini-flash-latest（自動最新 Flash）</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:10px">
+              <label class="field-label" for="set-think">思考深度（影響讀取速度）</label>
+              <select class="input" id="set-think">
+                <option value="MINIMAL" ${(S.settings.thinkingLevel || 'MINIMAL') === 'MINIMAL' ? 'selected' : ''}>MINIMAL（極速・推薦讀價錢牌，Neon 自動用 LOW）</option>
+                <option value="LOW" ${S.settings.thinkingLevel === 'LOW' ? 'selected' : ''}>LOW（快速・適合 Neon / 複雜優惠牌）</option>
+                <option value="MEDIUM" ${S.settings.thinkingLevel === 'MEDIUM' ? 'selected' : ''}>MEDIUM（平衡）</option>
+                <option value="HIGH" ${S.settings.thinkingLevel === 'HIGH' ? 'selected' : ''}>HIGH（深度思考・較慢）</option>
+              </select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <button type="button" class="btn btn-primary btn-sm" data-act="save-settings">儲存 AI 設定</button>
+              <button type="button" class="btn btn-outline btn-sm" data-act="test-ai" id="btn-test-ai">測試連線</button>
+            </div>
+            <div id="test-ai-msg" style="font-size:12px;margin-top:8px;color:var(--muted);line-height:1.4"></div>
+          </div>
+
+          <div class="card" style="padding:14px;margin-bottom:12px">
+            <div style="font-weight:800;margin-bottom:8px">🎨 外觀主題</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+              ${[['auto', '跟隨系統'], ['light', '淺色'], ['dark', '深色']].map(([k, lab]) => `
+                <button type="button" class="btn ${S.settings.theme === k ? 'btn-tag' : 'btn-outline'} btn-sm" data-act="set-theme" data-theme="${k}">${lab}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px">
+            <div style="font-weight:800;margin-bottom:8px">💾 資料備份（JSON）</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <button type="button" class="btn btn-outline btn-sm" data-act="export-json">匯出備份</button>
+              <label class="btn btn-outline btn-sm" for="in-json-import">匯入還原</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    `, 'layer-settings');
+  }
+
+  /* ==================== CSV & JSON EXPORT ==================== */
+  function csvCell(v) {
+    const s = String(v ?? '');
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  function csvOf(trips) {
+    const header = ['日期', '時間', '店舖', '貨品', '單價', '數量', '優惠', '原價', '應付', '收銀機收', '收據實付'];
+    const rows = [header.map(csvCell).join(',')];
+    trips.forEach(t => {
+      const calc = calcTrip(t);
+      calc.lines.forEach((ln, idx) => {
+        const it = ln.it;
+        rows.push([
+          dateStr(t.createdAt),
+          timeStr(t.createdAt),
+          t.shop || '',
+          it.name || '',
+          r2(it.price).toFixed(2),
+          fmtNum(it.qty),
+          promoLabel(it.promo),
+          r2(ln.gross).toFixed(2),
+          r2(ln.net).toFixed(2),
+          it.pos !== null && it.pos !== undefined && it.pos !== '' ? r2(it.pos).toFixed(2) : '',
+          idx === 0 && t.paid !== null && t.paid !== undefined && t.paid !== '' ? r2(t.paid).toFixed(2) : ''
+        ].map(csvCell).join(','));
+      });
+    });
+    return '\uFEFF' + rows.join('\r\n');
+  }
+
+  function downloadFile(filename, content, mime = 'text/csv;charset=utf-8') {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  /* ==================== DEMO DATA ==================== */
+  async function loadShopDemo() {
+    const now = Date.now();
+    const p1 = await savePhoto(drawDemoTag({
+      name: '維他奶原味 250ml 6包裝',
+      sub: '家庭裝 · 經典豆奶',
+      unitPrice: 20,
+      promoText: '2件 $28',
+      badge: '激筍優惠'
+    }));
+    const p2 = await savePhoto(drawDemoTag({
+      name: '明治純鮮奶 946ml',
+      sub: '日本配方 · 冷藏',
+      unitPrice: 23.9,
+      promoText: '買1送1',
+      badge: '買一送一'
+    }));
+    const p3 = await savePhoto(drawDemoTag({
+      name: '出前一丁麻油麵 5包裝',
+      sub: '香港製造',
+      unitPrice: 24.5,
+      promoText: '第2件半價',
+      badge: '限時折扣'
+    }));
+
+    const trip = {
+      id: uid36(),
+      shop: '示範超市（百佳）',
+      createdAt: now,
+      updatedAt: now,
+      status: 'open',
+      paid: null,
+      items: [
+        {
+          id: uid36(),
+          name: '維他奶原味 250ml 6包裝',
+          price: 20,
+          qty: 2, // Default promo qty = 2 -> 此貨要付 HK$28 (改1=$20, 改3=$48)
+          promo: { type: 'nfor', n: 2, x: 28, group: '' },
+          photoId: p1,
+          at: now - 120000,
+          pos: null
+        },
+        {
+          id: uid36(),
+          name: '明治純鮮奶 946ml',
+          price: 23.9,
+          qty: 2,
+          promo: { type: 'bogo', n: 1, m: 1 },
+          photoId: p2,
+          at: now - 60000,
+          pos: null
+        },
+        {
+          id: uid36(),
+          name: '出前一丁麻油麵 5包裝',
+          price: 24.5,
+          qty: 2,
+          promo: { type: 'nth', d: 5 },
+          photoId: p3,
+          at: now - 30000,
+          pos: null
+        }
+      ]
+    };
+    await persistTrip(trip);
+    toast('已載入示範單！試下按 ＋/− 睇「此貨要付」點變');
+    render();
+  }
+
+  async function loadCompareDemo() {
+    const now = Date.now();
+    const p1 = await savePhoto(drawDemoTag({
+      name: '可口可樂 4罐裝 330ml',
+      sub: '4罐一排 · 每罐330ml',
+      unitPrice: 26,
+      promoText: '2件 $44',
+      badge: '2件優惠'
+    }));
+    const p2 = await savePhoto(drawDemoTag({
+      name: '百事可樂 8罐裝 330ml',
+      sub: '8罐經濟裝 · 每罐330ml',
+      unitPrice: 38,
+      promoText: '',
+      badge: '標準價'
+    }));
+    const p3 = await savePhoto(drawDemoTag({
+      name: '無糖可樂迷你裝 6罐 200ml',
+      sub: '6罐輕巧裝 · 每罐200ml',
+      unitPrice: 24,
+      promoText: '第2件半價',
+      badge: '第2件半價'
+    }));
+
+    S.compare = [
+      {
+        id: uid36(),
+        name: '可口可樂 4罐裝 330ml',
+        price: 26,
+        qty: 2, // auto promo default
+        promo: { type: 'nfor', n: 2, x: 44, group: '' },
+        packCount: 4,
+        packUnit: '罐',
+        unitSize: 330,
+        sizeUnit: 'ml',
+        photoId: p1,
+        at: now - 60000
+      },
+      {
+        id: uid36(),
+        name: '百事可樂 8罐裝 330ml',
+        price: 38,
+        qty: 1,
+        promo: { type: 'none' },
+        packCount: 8,
+        packUnit: '罐',
+        unitSize: 330,
+        sizeUnit: 'ml',
+        photoId: p2,
+        at: now - 30000
+      },
+      {
+        id: uid36(),
+        name: '無糖可樂迷你裝 6罐 200ml',
+        price: 24,
+        qty: 2,
+        promo: { type: 'nth', d: 5 },
+        packCount: 6,
+        packUnit: '罐',
+        unitSize: 200,
+        sizeUnit: 'ml',
+        photoId: p3,
+        at: now
+      }
+    ];
+    S.compareAiNote = '';
+    S.compareMode = 'auto';
+    await persistCompare();
+    toast('已載入 3 款汽水格價示範！');
+    render();
+  }
+
+  /* ==================== FILE INPUT HANDLERS ==================== */
+  async function handleEditorPhotoFile(file) {
+    if (!file || !S.editor) return;
+    toast('處理相片中…');
+    const dataUrl = await compressImage(file);
+    S.editor.tempPhotoData = dataUrl;
+    S.editor.item.at = Date.now();
+    hydrateEditorPhoto();
+    // Auto-run AI reading if API key is present and fields are blank
+    const nameEmpty = !($('#ed-name')?.value || '').trim();
+    const priceEmpty = !($('#ed-price')?.value || '').trim();
+    if (S.settings.apiKey && (nameEmpty || priceEmpty)) {
+      runEditorAI();
+    } else if (!S.settings.apiKey) {
+      toast('已加入相片（設定 Gemini API Key 可自動讀取）');
+    }
+  }
+
+  async function handleCompareFiles(files) {
+    if (!files || !files.length) return;
+    const list = Array.from(files);
+    toast(`正在加入 ${list.length} 張價錢牌…`);
+    for (const file of list) {
+      const dataUrl = await compressImage(file);
+      const pid = await savePhoto(dataUrl, 'cmp');
+      const item = {
+        id: uid36(),
+        name: `格價貨品 ${S.compare.length + 1}`,
+        price: 0,
+        qty: 1,
+        promo: { type: 'none' },
+        packCount: 1,
+        packUnit: '罐',
+        unitSize: '',
+        sizeUnit: 'ml',
+        photoId: pid,
+        at: Date.now()
+      };
+
+      if (S.settings.apiKey) {
+        try {
+          toast(`AI 正在讀取第 ${S.compare.length + 1} 張價錢牌…`);
+          const parsed = await aiReadTag(dataUrl, true);
+          if (parsed.name) item.name = parsed.name;
+          if (parsed.price !== null && parsed.price !== undefined) item.price = r2(parsed.price);
+          if (parsed.promo && parsed.promo.type) {
+            item.promo = {
+              type: parsed.promo.type,
+              n: parsed.promo.n ?? 2,
+              m: parsed.promo.m ?? 1,
+              x: parsed.promo.x ?? 0,
+              d: parsed.promo.d ?? 8,
+              group: ''
+            };
+          }
+          item.qty = defaultQtyForPromo(item.promo);
+          if (parsed.packCount) item.packCount = parsed.packCount;
+          if (parsed.packUnit) item.packUnit = parsed.packUnit;
+          if (parsed.unitSize !== null && parsed.unitSize !== undefined) item.unitSize = parsed.unitSize;
+          if (parsed.sizeUnit) item.sizeUnit = parsed.sizeUnit;
+        } catch (_) {
+          toast('部分相片未能自動讀取，可按「編輯」補充資料');
+        }
+      }
+      S.compare.push(item);
+    }
+    S.compareAiNote = '';
+    await persistCompare();
+    render();
+    if (!S.settings.apiKey && list.length === 1) {
+      // Open editor immediately so user can enter price/specs if no API key
+      openEditor({ mode: 'compare', item: S.compare[S.compare.length - 1] });
+    }
+  }
+
+  $('#in-cam').addEventListener('change', e => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (f) handleEditorPhotoFile(f);
+  });
+  $('#in-gal').addEventListener('change', e => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (f) handleEditorPhotoFile(f);
+  });
+  $('#in-cmp-cam').addEventListener('change', e => {
+    const fs = e.target.files;
+    if (fs && fs.length) handleCompareFiles(fs);
+    e.target.value = '';
+  });
+  $('#in-cmp-gal').addEventListener('change', e => {
+    const fs = e.target.files;
+    if (fs && fs.length) handleCompareFiles(fs);
+    e.target.value = '';
+  });
+  $('#in-json-import').addEventListener('change', async e => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (Array.isArray(data.trips)) {
+        for (const t of data.trips) await persistTrip(t);
+      }
+      if (Array.isArray(data.compare)) {
+        S.compare = data.compare;
+        await persistCompare();
+      }
+      closeLayer('layer-settings');
+      toast('已成功匯入備份資料');
+      render();
+    } catch (_) {
+      toast('備份檔案格式不正確');
+    }
+  });
+
+  /* ==================== GLOBAL EVENT DELEGATION ==================== */
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const act = btn.dataset.act;
+
+    switch (act) {
+      case 'tab': {
+        S.tab = btn.dataset.tab;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        break;
+      }
+      case 'close-layer': {
+        closeLayer(btn.dataset.id);
+        break;
+      }
+      case 'open-settings': {
+        openSettings();
+        break;
+      }
+      case 'save-settings': {
+        S.settings.apiKey = ($('#set-key')?.value || '').trim();
+        S.settings.model = $('#set-model')?.value || 'gemini-3.5-flash-lite';
+        S.settings.thinkingLevel = $('#set-think')?.value || 'MINIMAL';
+        await saveSettings();
+        toast(S.settings.apiKey ? '已儲存 AI 設定' : '已清除 API Key');
+        closeLayer('layer-settings');
+        break;
+      }
+      case 'test-ai': {
+        const key = ($('#set-key')?.value || '').trim();
+        const model = $('#set-model')?.value || 'gemini-3.5-flash-lite';
+        const think = $('#set-think')?.value || 'MINIMAL';
+        const out = $('#test-ai-msg');
+        if (!key) { if (out) { out.style.color = 'var(--promo)'; out.textContent = '請先貼上 Gemini API Key'; } break; }
+        S.settings.apiKey = key;
+        S.settings.model = model;
+        S.settings.thinkingLevel = think;
+        await saveSettings();
+        const effLvl = effectiveThinkingLevel(model, think);
+        if (out) { out.style.color = 'var(--muted)'; out.textContent = `測試連線中（${model} · ${effLvl}）…`; }
+        const t0 = performance.now();
+        try {
+          const reply = await callGeminiVision('請只回覆 OK', [], false);
+          const sec = ((performance.now() - t0) / 1000).toFixed(1);
+          if (out) { out.style.color = 'var(--ok)'; out.textContent = `✓ 連線成功（${sec}秒）！模型：${model}（${effLvl}），回覆：${reply.slice(0, 20)}`; }
+        } catch (err) {
+          if (out) { out.style.color = 'var(--promo)'; out.textContent = `✗ 連線失敗：${String(err?.message || err).slice(0, 140)}`; }
+        }
+        break;
+      }
+      case 'set-theme': {
+        S.settings.theme = btn.dataset.theme;
+        saveSettings();
+        closeLayer('layer-settings');
+        openSettings();
+        break;
+      }
+      case 'export-json': {
+        const payload = JSON.stringify({ exportedAt: Date.now(), trips: S.trips, compare: S.compare }, null, 2);
+        downloadFile(`價錢牌購物簿備份-${dateStr(Date.now())}.json`, payload, 'application/json');
+        toast('已匯出 JSON 備份');
+        break;
+      }
+      case 'start-trip': {
+        const shop = ($('#start-shop-name')?.value || '').trim() || '超市購物';
+        const now = Date.now();
+        await persistTrip({ id: uid36(), shop, createdAt: now, updatedAt: now, status: 'open', paid: null, items: [] });
+        toast(`已開始「${shop}」購物單`);
+        render();
+        break;
+      }
+      case 'load-demo': {
+        await loadShopDemo();
+        break;
+      }
+      case 'edit-shop': {
+        const trip = currentTrip();
+        if (!trip) return;
+        const id = openLayer(`
+          <div class="dialog-box">
+            <div style="font-weight:800;font-size:16px;margin-bottom:10px">更改店舖名稱</div>
+            <input class="input" id="es-name" value="${esc(trip.shop || '')}" placeholder="輸入店名">
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+              <button type="button" class="btn btn-outline btn-sm" data-act="close-layer" data-id="layer-es">取消</button>
+              <button type="button" class="btn btn-primary btn-sm" id="es-ok">儲存</button>
+            </div>
+          </div>
+        `, 'layer-es');
+        $('#es-ok').onclick = async () => {
+          trip.shop = ($('#es-name').value || '').trim() || '超市購物';
+          await persistTrip(trip);
+          closeLayer(id);
+          render();
+        };
+        break;
+      }
+      case 'add-item': {
+        openEditor({ mode: 'shop', item: null });
+        break;
+      }
+      case 'edit-item': {
+        const trip = currentTrip();
+        const it = trip?.items.find(x => x.id === btn.dataset.id);
+        if (it) openEditor({ mode: 'shop', item: it });
+        break;
+      }
+      case 'view-photo': {
+        const trip = currentTrip();
+        const it = trip?.items.find(x => x.id === btn.dataset.id);
+        if (it) showPhoto(it);
+        break;
+      }
+      case 'inc-qty': {
+        const trip = currentTrip();
+        const it = trip?.items.find(x => x.id === btn.dataset.id);
+        if (!it) return;
+        it.qty = r2(num(it.qty, 0) + 1);
+        await persistTrip(trip);
+        render();
+        break;
+      }
+      case 'dec-qty': {
+        const trip = currentTrip();
+        const it = trip?.items.find(x => x.id === btn.dataset.id);
+        if (!it) return;
+        const next = r2(num(it.qty, 0) - 1);
+        if (next <= 0) {
+          const ok = await askConfirm(`數量將減至 0，是否從購物籃移除「${it.name}」？`, '移除');
+          if (!ok) return;
+          trip.items = trip.items.filter(x => x.id !== it.id);
+          if (it.photoId) await deletePhoto(it.photoId);
+        } else {
+          it.qty = next;
+        }
+        await persistTrip(trip);
+        render();
+        break;
+      }
+      /* ---- Editor actions ---- */
+      case 'ed-view-photo': {
+        if (!S.editor) return;
+        const src = S.editor.tempPhotoData || (S.editor.item.photoId ? await getPhoto(S.editor.item.photoId) : null);
+        if (src) showPhoto({ ...S.editor.item, photoData: src });
+        break;
+      }
+      case 'ed-ai': {
+        runEditorAI();
+        break;
+      }
+      case 'ed-sim-tag': {
+        if (!S.editor) return;
+        if (S.editor.mode === 'compare') {
+          S.editor.tempPhotoData = drawDemoTag({
+            name: '雪碧汽水 6罐裝 330ml',
+            sub: '6罐一排 · 每罐330ml',
+            unitPrice: 32,
+            promoText: '2件 $52',
+            badge: '模擬讀取示範'
+          });
+          hydrateEditorPhoto();
+          applyParsedToEditor({
+            name: '雪碧汽水 6罐裝 330ml',
+            price: 32,
+            promo: { type: 'nfor', n: 2, x: 52 },
+            packCount: 6,
+            packUnit: '罐',
+            unitSize: 330,
+            sizeUnit: 'ml'
+          });
+        } else {
+          S.editor.tempPhotoData = drawDemoTag({
+            name: '道地解茶 500ml',
+            sub: '原價 $20 · 2件優惠 $28',
+            unitPrice: 20,
+            promoText: '2件 $28',
+            badge: '模擬讀取示範'
+          });
+          hydrateEditorPhoto();
+          applyParsedToEditor({
+            name: '道地解茶 500ml',
+            price: 20,
+            promo: { type: 'nfor', n: 2, x: 28 }
+          });
+        }
+        toast('已模擬讀取！自動填優惠數量 2，試下按 − / ＋ 睇 $20 / $28 / $48');
+        break;
+      }
+      case 'ed-promo': {
+        if (!S.editor) return;
+        readEditorForm();
+        const t = btn.dataset.type;
+        S.editor.item.promo.type = t;
+        // Auto-select default bundle qty when switching promo type (Requirement 1)
+        const defQ = defaultQtyForPromo(S.editor.item.promo);
+        S.editor.item.qty = defQ;
+        S.editor.userTouchedQty = false;
+        const qi = $('#ed-qty');
+        if (qi) qi.value = defQ;
+        drawEditorPromoFields();
+        updateEditorPreview();
+        break;
+      }
+      case 'ed-inc': {
+        const qi = $('#ed-qty');
+        if (!qi) return;
+        S.editor.userTouchedQty = true;
+        qi.value = fmtNum(r2(num(qi.value, 0) + 1));
+        updateEditorPreview();
+        break;
+      }
+      case 'ed-dec': {
+        const qi = $('#ed-qty');
+        if (!qi) return;
+        S.editor.userTouchedQty = true;
+        qi.value = fmtNum(Math.max(1, r2(num(qi.value, 1) - 1)));
+        updateEditorPreview();
+        break;
+      }
+      case 'ed-save': {
+        saveEditor();
+        break;
+      }
+      case 'ed-del': {
+        if (!S.editor) return;
+        const it = S.editor.item;
+        const ok = await askConfirm(`確定刪除「${it.name || '此貨品'}」？`, '刪除');
+        if (!ok) return;
+        if (S.editor.mode === 'compare') {
+          S.compare = S.compare.filter(x => x.id !== it.id);
+          if (it.photoId) await deletePhoto(it.photoId);
+          S.compareAiNote = '';
+          await persistCompare();
+        } else {
+          const trip = currentTrip();
+          if (trip) {
+            trip.items = trip.items.filter(x => x.id !== it.id);
+            if (it.photoId) await deletePhoto(it.photoId);
+            await persistTrip(trip);
+          }
+        }
+        closeLayer('layer-editor');
+        render();
+        break;
+      }
+      /* ---- Compare (格價) actions ---- */
+      case 'cmp-load-demo': {
+        await loadCompareDemo();
+        break;
+      }
+      case 'cmp-add-manual': {
+        openEditor({ mode: 'compare', item: null });
+        break;
+      }
+      case 'cmp-edit': {
+        const it = S.compare.find(x => x.id === btn.dataset.id);
+        if (it) openEditor({ mode: 'compare', item: it });
+        break;
+      }
+      case 'cmp-view-photo': {
+        const it = S.compare.find(x => x.id === btn.dataset.id);
+        if (it) showPhoto(it);
+        break;
+      }
+      case 'cmp-del': {
+        const it = S.compare.find(x => x.id === btn.dataset.id);
+        if (!it) return;
+        S.compare = S.compare.filter(x => x.id !== it.id);
+        if (it.photoId) await deletePhoto(it.photoId);
+        S.compareAiNote = '';
+        await persistCompare();
+        render();
+        break;
+      }
+      case 'cmp-clear': {
+        const ok = await askConfirm('清空所有格價款式？', '清空');
+        if (!ok) return;
+        for (const it of S.compare) {
+          if (it.photoId) await deletePhoto(it.photoId);
+        }
+        S.compare = [];
+        S.compareAiNote = '';
+        await persistCompare();
+        render();
+        break;
+      }
+      case 'cmp-mode': {
+        S.compareMode = btn.dataset.mode;
+        S.compareAiNote = '';
+        render();
+        break;
+      }
+      case 'cmp-inc': {
+        const it = S.compare.find(x => x.id === btn.dataset.id);
+        if (!it) return;
+        it.qty = r2(num(it.qty, 1) + 1);
+        S.compareAiNote = '';
+        await persistCompare();
+        render();
+        break;
+      }
+      case 'cmp-dec': {
+        const it = S.compare.find(x => x.id === btn.dataset.id);
+        if (!it) return;
+        it.qty = Math.max(1, r2(num(it.qty, 1) - 1));
+        S.compareAiNote = '';
+        await persistCompare();
+        render();
+        break;
+      }
+      case 'cmp-pick': {
+        const chosen = S.compare.find(x => x.id === btn.dataset.id);
+        if (!chosen) return;
+        let trip = currentTrip();
+        if (!trip) {
+          const now = Date.now();
+          trip = { id: uid36(), shop: '超市購物', createdAt: now, updatedAt: now, status: 'open', paid: null, items: [] };
+        }
+        // Clone photo so clearing compare later won't break the shopping basket photo
+        let newPid = null;
+        if (chosen.photoId) {
+          const pData = await getPhoto(chosen.photoId);
+          if (pData) newPid = await savePhoto(pData, trip.id);
+        }
+        const shopItem = {
+          id: uid36(),
+          name: chosen.name,
+          price: chosen.price,
+          qty: chosen.qty,
+          promo: clone(chosen.promo || { type: 'none' }),
+          photoId: newPid,
+          at: Date.now(),
+          pos: null
+        };
+        trip.items.unshift(shopItem);
+        await persistTrip(trip);
+        S.tab = 'shop';
+        const ln = calcTrip(trip).lines.find(l => l.it.id === shopItem.id);
+        toast(`已選購「${shopItem.name}」加入購物簿（此貨要付 ${money(ln ? ln.net : 0)}）`);
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        break;
+      }
+      case 'cmp-ai-deep': {
+        if (S.compare.length < 2 || S.compareAiLoading) return;
+        if (!S.settings.apiKey) {
+          toast('已使用內置格價引擎分析；設定 Gemini API Key 可啟用進階 AI 點評');
+          return;
+        }
+        S.compareAiLoading = true;
+        render();
+        try {
+          const res = analyzeCompare(S.compare, S.compareMode);
+          const tableText = res.ranked.map(r =>
+            `- ${r.it.name}：單價HK$${r.it.price}，優惠${promoLabel(r.it.promo) || '無'}，買${r.it.qty}件共付HK$${r.line.net}（共${r.totalPieces}${r.it.packUnit || '件'}${r.totalBase ? '，總量' + r.totalBase + (r.measKind === 'vol' ? 'ml' : 'g') : ''}），每${r.it.packUnit || '件'}HK$${r2(r.perPiece)}${r.per100 !== null ? '，' + r.baseLabel + ' HK$' + r2(r.per100) : ''}`
+          ).join('\n');
+          const prompt = `你係香港超市精明格價助手。請用簡短地道廣東話書面語（80字以內），直接比較以下貨品邊款最抵買，同時提一提份量門檻或牌子/容量考量：\n${tableText}`;
+          const reply = await callGeminiVision(prompt, [], false);
+          S.compareAiNote = reply.replace(/\*\*/g, '');
+          toast('AI 深度點評完成');
+        } catch (_) {
+          toast('AI 點評失敗，已顯示系統精準計算結果');
+        } finally {
+          S.compareAiLoading = false;
+          render();
+        }
+        break;
+      }
+      /* ---- Receipt actions ---- */
+      case 'open-receipt': {
+        openReceipt(btn.dataset.id);
+        break;
+      }
+      case 'rcp-photo': {
+        const trip = S.trips.find(t => t.id === S.activeReceiptId);
+        const it = trip?.items.find(x => x.id === btn.dataset.id);
+        if (it) showPhoto(it);
+        break;
+      }
+      case 'toggle-check': {
+        S.checkMode = !S.checkMode;
+        drawReceipt();
+        break;
+      }
+      case 'finish-trip': {
+        const trip = S.trips.find(t => t.id === btn.dataset.id);
+        if (!trip) return;
+        trip.status = 'done';
+        trip.doneAt = Date.now();
+        await persistTrip(trip);
+        toast('已完成購物並歸檔到收據');
+        if (S.activeReceiptId === trip.id) drawReceipt();
+        render();
+        break;
+      }
+      case 'reopen-trip': {
+        const trip = S.trips.find(t => t.id === btn.dataset.id);
+        if (!trip) return;
+        trip.status = 'open';
+        await persistTrip(trip);
+        toast('已重新開啟購物單');
+        drawReceipt();
+        render();
+        break;
+      }
+      case 'del-trip': {
+        const trip = S.trips.find(t => t.id === btn.dataset.id);
+        if (!trip) return;
+        const ok = await askConfirm(`確定永久刪除「${trip.shop || '此收據'}」？刪除後無法復原。`, '永久刪除');
+        if (!ok) return;
+        await removeTrip(trip);
+        closeLayer('layer-receipt');
+        toast('已刪除收據');
+        render();
+        break;
+      }
+      case 'csv-one': {
+        const trip = S.trips.find(t => t.id === btn.dataset.id);
+        if (!trip) return;
+        const safeShop = (trip.shop || '超市').replace(/[\\/:*?"<>|]/g, '_');
+        downloadFile(`收據-${dateStr(trip.createdAt)}-${safeShop}.csv`, csvOf([trip]));
+        toast('已匯出單張收據 CSV');
+        break;
+      }
+      case 'csv-all': {
+        if (S.trips.length === 0) return;
+        downloadFile(`購物開支-${dateStr(Date.now())}.csv`, csvOf(S.trips));
+        toast('已匯出全部收據 CSV');
+        break;
+      }
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const layers = $('#layers');
+      if (layers && layers.lastElementChild) closeLayer();
+    } else if (e.key === 'Enter' && e.target?.id === 'start-shop-name') {
+      document.querySelector('[data-act="start-trip"]')?.click();
+    }
+  });
+
+  document.addEventListener('focusout', () => {
+    if (renderPending) setTimeout(() => { if (renderPending) render(); }, 60);
+  });
+
+  /* ==================== INIT ==================== */
+  initStore();
+})();
+</script>
+</body>
+</html>
