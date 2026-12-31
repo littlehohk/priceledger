@@ -1261,6 +1261,9 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
     const v = r2(n);
     return Number.isInteger(v) ? String(v) : String(v);
   };
+  const isWeightItem = it => it && it.pricingMode === 'weight';
+  const itemUnit = it => isWeightItem(it) ? (it.weightUnit || '磅') : '件';
+  const WEIGHT_UNITS = ['磅', '公斤', '斤', '100g'];
   const uid36 = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const num = (v, fb = 0) => {
     const x = parseFloat(v);
@@ -1324,8 +1327,11 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
     const q = num(it.qty, 0);
     const qi = Math.floor(q);
     const price = num(it.price, 0);
+    const u = itemUnit(it);
     if (p.type === 'none' || q <= 0) {
-      return `單價 ${moneyShort(price)} × ${fmtNum(q)}`;
+      return isWeightItem(it)
+        ? `${fmtNum(q)} ${u} × ${moneyShort(price)}/${u}`
+        : `單價 ${moneyShort(price)} × ${fmtNum(q)}`;
     }
     if (p.type === 'nfor') {
       const n = Math.max(1, Math.floor(num(p.n, 2)));
@@ -1451,7 +1457,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
     const gross = r2(lines.reduce((s, l) => s + l.gross, 0));
     const net = r2(lines.reduce((s, l) => s + l.net, 0));
     const save = r2(gross - net);
-    const count = r2(items.reduce((s, it) => s + num(it.qty, 0), 0));
+    const count = r2(items.reduce((s, it) => s + (isWeightItem(it) ? (num(it.qty, 0) > 0 ? 1 : 0) : num(it.qty, 0)), 0));
     return { lines, gross, net, save, count };
   }
 
@@ -1984,10 +1990,12 @@ Rules:
 - unitSize: volume or weight of EACH individual can/bottle/pack (e.g. 330 for 330ml, 1.25 for 1.25L).
 - sizeUnit: one of "ml","L","g","kg","片/抽","無".`
       : `You read Hong Kong supermarket shelf price tags (Traditional Chinese & English). Look at the photo and reply with JSON ONLY, no markdown or prose:
-{"name": string, "price": number|null, "promo": {"type": "none"|"bogo"|"nfor"|"pct"|"nth"|"off", "n": number|null, "m": number|null, "x": number|null, "d": number|null}}
+{"name": string, "price": number|null, "pricingMode": "unit"|"weight", "weightUnit": "磅"|"公斤"|"斤"|"100g"|null, "promo": {"type": "none"|"bogo"|"nfor"|"pct"|"nth"|"off", "n": number|null, "m": number|null, "x": number|null, "d": number|null}}
 Rules:
 - name: product name as printed (keep Chinese if shown), include size or weight such as 1L or 500g.
-- price: the REGULAR single-unit price in HKD. CRITICAL: If the tag shows BOTH a regular single price (e.g. 標準價/原價 HK$20) AND a multi-buy promo (e.g. 2件$28), return price: 20 and promo: {"type":"nfor","n":2,"x":28}.
+- pricingMode: "weight" if priced by weight (e.g. 每磅, /lb, 每公斤, /kg, 每斤, 每100g, 散裝稱重); otherwise "unit".
+- weightUnit: if pricingMode is "weight", return one of "磅", "公斤", "斤", "100g"; otherwise null.
+- price: the REGULAR single-unit price (or price per weight unit) in HKD. CRITICAL: If the tag shows BOTH a regular single price (e.g. 標準價/原價 HK$20) AND a multi-buy promo (e.g. 2件$28), return price: 20 and promo: {"type":"nfor","n":2,"x":28}.
 - promo mapping: 買N送M -> bogo (n,m); N件$X or 任選N件$X -> nfor (n,x); X折 -> pct (d, e.g. 8 means pay 80%); 第2件X折 or 第二件半價 -> nth (d, 半價=5); 減$X -> off (x); otherwise none.
 - Use null for anything unreadable.`;
 
@@ -2236,17 +2244,18 @@ Rules:
               <button type="button" class="btn btn-soft btn-sm" style="min-height:30px;padding:0 9px;font-size:12px;flex-shrink:0" data-act="edit-item" data-id="${it.id}">編輯</button>
             </div>
             <div class="item-meta">
-              <span class="mono">單價 ${moneyShort(it.price)}</span>
+              <span class="mono">單價 ${moneyShort(it.price)}${isWeightItem(it) ? '/' + esc(itemUnit(it)) : ''}</span>
+              ${isWeightItem(it) ? `<span class="pill pill-pool">按${esc(itemUnit(it))}計</span>` : ''}
               ${pLab ? `<span class="pill pill-promo">${esc(pLab)}</span>` : ''}
               ${ln.pooled ? `<span class="pill pill-pool">混合計</span>` : ''}
             </div>
           </div>
         </div>
         <div class="item-pay-bar">
-          <div class="stepper" aria-label="數量加減">
-            <button type="button" class="step-btn" data-act="dec-qty" data-id="${it.id}" aria-label="減少數量">−</button>
-            <span class="step-val">${fmtNum(it.qty)}</span>
-            <button type="button" class="step-btn" data-act="inc-qty" data-id="${it.id}" aria-label="增加數量">＋</button>
+          <div class="stepper" aria-label="${isWeightItem(it) ? '重量微調（±0.1）' : '數量加減'}">
+            <button type="button" class="step-btn" data-act="dec-qty" data-id="${it.id}" aria-label="減少">−</button>
+            <button type="button" class="step-val" style="min-width:${isWeightItem(it) ? '62px' : '34px'}" data-act="edit-item" data-id="${it.id}" title="點擊直接輸入數值">${fmtNum(it.qty)}${isWeightItem(it) ? ' ' + esc(itemUnit(it)) : ''}</button>
+            <button type="button" class="step-btn" data-act="inc-qty" data-id="${it.id}" aria-label="增加">＋</button>
           </div>
           <div class="pay-box">
             <div class="pay-main">
@@ -2564,6 +2573,8 @@ Rules:
       photoId: null,
       at: Date.now(),
       pos: null,
+      pricingMode: 'unit',
+      weightUnit: '磅',
       // Compare fields
       packCount: 1,
       packUnit: '罐',
@@ -2571,6 +2582,8 @@ Rules:
       sizeUnit: 'ml'
     };
     if (!base.promo) base.promo = { type: 'none', n: 2, m: 1, x: '', d: 8, group: '' };
+    if (!base.pricingMode) base.pricingMode = 'unit';
+    if (!base.weightUnit) base.weightUnit = '磅';
 
     S.editor = {
       mode, // 'shop' | 'compare'
@@ -2611,19 +2624,39 @@ Rules:
             <input class="input" id="ed-name" placeholder="例如：維他奶 250ml 6包裝" value="${esc(base.name)}">
           </div>
 
+          ${mode === 'shop' ? `
+            <div class="field">
+              <label class="field-label">計價方式</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="ed-mode-toggle">
+                <button type="button" class="btn btn-sm ${base.pricingMode !== 'weight' ? 'btn-tag' : 'btn-outline'}" data-act="ed-pmode" data-pmode="unit">按件計</button>
+                <button type="button" class="btn btn-sm ${base.pricingMode === 'weight' ? 'btn-tag' : 'btn-outline'}" data-act="ed-pmode" data-pmode="weight">⚖️ 按重量計（生果/散裝）</button>
+              </div>
+            </div>
+          ` : ''}
+
           <div class="row-2">
             <div class="field">
-              <label class="field-label" for="ed-price">原價 / 單價 (HK$)</label>
-              <input class="input mono" id="ed-price" type="number" step="0.01" inputmode="decimal" placeholder="20.00" value="${base.price === '' ? '' : esc(base.price)}">
+              <label class="field-label" for="ed-price" id="ed-price-label">${base.pricingMode === 'weight' ? `每${esc(base.weightUnit)}單價 (HK$)` : '原價 / 單價 (HK$)'}</label>
+              <input class="input mono" id="ed-price" type="number" step="0.01" inputmode="decimal" placeholder="${base.pricingMode === 'weight' ? '24.00' : '20.00'}" value="${base.price === '' ? '' : esc(base.price)}">
             </div>
             <div class="field">
-              <label class="field-label">購買數量</label>
+              <label class="field-label" for="ed-qty" id="ed-qty-label">${base.pricingMode === 'weight' ? `稱重重量（${esc(base.weightUnit)}，可輸入小數）` : '購買數量'}</label>
               <div style="display:flex;align-items:center;gap:6px">
                 <button type="button" class="btn btn-outline btn-sm" style="width:42px;padding:0;font-size:18px" data-act="ed-dec">−</button>
-                <input class="input mono" id="ed-qty" type="number" step="0.01" inputmode="decimal" style="text-align:center" value="${esc(base.qty)}">
+                <input class="input mono" id="ed-qty" type="number" step="${base.pricingMode === 'weight' ? '0.01' : '1'}" inputmode="decimal" style="text-align:center" placeholder="${base.pricingMode === 'weight' ? '1.25' : '1'}" value="${esc(base.qty)}">
                 <button type="button" class="btn btn-outline btn-sm" style="width:42px;padding:0;font-size:18px" data-act="ed-inc">＋</button>
               </div>
             </div>
+          </div>
+
+          <div class="field" id="ed-weight-row" style="display:${mode === 'shop' && base.pricingMode === 'weight' ? 'block' : 'none'}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card-2);padding:8px 10px;border-radius:10px;border:1px solid var(--line)">
+              <span style="font-size:12px;font-weight:700;color:var(--muted)">重量單位：</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap" id="ed-wunit-pills">
+                ${WEIGHT_UNITS.map(u => `<button type="button" class="promo-pill ${base.weightUnit === u ? 'active' : ''}" style="min-height:30px;padding:4px 10px;font-size:12px" data-act="ed-wunit" data-wunit="${u}">${u}</button>`).join('')}
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">提示：可直接輸入小數（例如 1.35 磅、0.65 公斤）；＋/− 每次增減 0.1。</div>
           </div>
 
           ${mode === 'compare' ? `
@@ -2664,7 +2697,7 @@ Rules:
             <div class="editor-pay-left">
               <div class="stepper" style="background:rgba(255,255,255,0.75);border-color:rgba(26,24,6,0.2)">
                 <button type="button" class="step-btn" style="color:#1A1806" data-act="ed-dec">−</button>
-                <span class="step-val" style="color:#1A1806" id="ed-prev-qty">${fmtNum(base.qty)}</span>
+                <span class="step-val" style="color:#1A1806;min-width:52px" id="ed-prev-qty">${isWeightItem(base) ? `${fmtNum(base.qty)} ${esc(itemUnit(base))}` : fmtNum(base.qty)}</span>
                 <button type="button" class="step-btn" style="color:#1A1806" data-act="ed-inc">＋</button>
               </div>
             </div>
@@ -2718,6 +2751,32 @@ Rules:
     } else {
       box.innerHTML = `<span style="font-size:13px">未拍價錢牌相片（按下方拍照或相簿選取）</span>`;
     }
+  }
+
+  function refreshEditorModeUI() {
+    if (!S.editor) return;
+    const it = S.editor.item;
+    const isW = isWeightItem(it);
+    const u = it.weightUnit || '磅';
+    document.querySelectorAll('#ed-mode-toggle [data-pmode]').forEach(b => {
+      const active = b.dataset.pmode === (isW ? 'weight' : 'unit');
+      b.classList.toggle('btn-tag', active);
+      b.classList.toggle('btn-outline', !active);
+    });
+    const wRow = $('#ed-weight-row');
+    if (wRow) wRow.style.display = (S.editor.mode === 'shop' && isW) ? 'block' : 'none';
+    const pLab = $('#ed-price-label');
+    if (pLab) pLab.textContent = isW ? `每${u}單價 (HK$)` : '原價 / 單價 (HK$)';
+    const qLab = $('#ed-qty-label');
+    if (qLab) qLab.textContent = isW ? `稱重重量（${u}，可輸入小數）` : '購買數量';
+    const qInp = $('#ed-qty');
+    if (qInp) {
+      qInp.step = isW ? '0.01' : '1';
+      qInp.placeholder = isW ? '1.25' : '1';
+    }
+    document.querySelectorAll('#ed-wunit-pills [data-wunit]').forEach(b => {
+      b.classList.toggle('active', b.dataset.wunit === u);
+    });
   }
 
   function drawEditorPromoFields() {
@@ -2845,7 +2904,7 @@ Rules:
     const qEl = $('#ed-prev-qty');
     const netEl = $('#ed-prev-net');
     const noteEl = $('#ed-prev-note');
-    if (qEl) qEl.textContent = fmtNum(it.qty);
+    if (qEl) qEl.textContent = isWeightItem(it) ? `${fmtNum(it.qty)} ${itemUnit(it)}` : fmtNum(it.qty);
     if (netEl) netEl.textContent = money(ln.net);
     if (noteEl) {
       const detail = explainLine(it, ln);
@@ -2858,6 +2917,12 @@ Rules:
     const it = S.editor.item;
     if (parsed.name) it.name = parsed.name;
     if (parsed.price !== null && parsed.price !== undefined) it.price = r2(parsed.price);
+    if (S.editor.mode === 'shop' && parsed.pricingMode === 'weight') {
+      it.pricingMode = 'weight';
+      if (parsed.weightUnit && WEIGHT_UNITS.includes(parsed.weightUnit)) it.weightUnit = parsed.weightUnit;
+    } else if (S.editor.mode === 'shop' && parsed.pricingMode === 'unit') {
+      it.pricingMode = 'unit';
+    }
     if (parsed.promo && parsed.promo.type) {
       it.promo = {
         type: parsed.promo.type,
@@ -2890,6 +2955,7 @@ Rules:
     if ($('#ed-unit-size')) $('#ed-unit-size').value = it.unitSize ?? '';
     if ($('#ed-size-unit')) $('#ed-size-unit').value = it.sizeUnit || 'ml';
 
+    refreshEditorModeUI();
     drawEditorPromoFields();
     updateEditorPreview();
   }
@@ -3014,7 +3080,7 @@ Rules:
             <span style="flex-shrink:0">${r2(ln.net).toFixed(2)}</span>
           </div>
           <div class="paper-row" style="font-size:12px;opacity:0.72">
-            <span>${fmtNum(it.qty)} × ${r2(it.price).toFixed(2)}</span>
+            <span>${fmtNum(it.qty)}${isWeightItem(it) ? ' ' + esc(itemUnit(it)) : ''} × ${r2(it.price).toFixed(2)}${isWeightItem(it) ? '/' + esc(itemUnit(it)) : ''}</span>
             <span>原價 ${r2(ln.gross).toFixed(2)}</span>
           </div>
           ${pLab ? `<div class="paper-row" style="font-size:12px;color:#C62D27;font-weight:700"><span>優惠：${esc(pLab)}${ln.pooled ? ' (混合計)' : ''}</span><span>${ln.save > 0 ? '-' + r2(ln.save).toFixed(2) : ''}</span></div>` : ''}
@@ -3172,7 +3238,7 @@ Rules:
   }
 
   function csvOf(trips) {
-    const header = ['日期', '時間', '店舖', '貨品', '單價', '數量', '優惠', '原價', '應付', '收銀機收', '收據實付'];
+    const header = ['日期', '時間', '店舖', '貨品', '單價', '數量/重量', '單位', '優惠', '原價', '應付', '收銀機收', '收據實付'];
     const rows = [header.map(csvCell).join(',')];
     trips.forEach(t => {
       const calc = calcTrip(t);
@@ -3185,6 +3251,7 @@ Rules:
           it.name || '',
           r2(it.price).toFixed(2),
           fmtNum(it.qty),
+          itemUnit(it),
           promoLabel(it.promo),
           r2(ln.gross).toFixed(2),
           r2(ln.net).toFixed(2),
@@ -3584,7 +3651,8 @@ Rules:
         const trip = currentTrip();
         const it = trip?.items.find(x => x.id === btn.dataset.id);
         if (!it) return;
-        it.qty = r2(num(it.qty, 0) + 1);
+        const step = isWeightItem(it) ? 0.1 : 1;
+        it.qty = r2(num(it.qty, 0) + step);
         await persistTrip(trip);
         render();
         break;
@@ -3593,9 +3661,10 @@ Rules:
         const trip = currentTrip();
         const it = trip?.items.find(x => x.id === btn.dataset.id);
         if (!it) return;
-        const next = r2(num(it.qty, 0) - 1);
+        const step = isWeightItem(it) ? 0.1 : 1;
+        const next = r2(num(it.qty, 0) - step);
         if (next <= 0) {
-          const ok = await askConfirm(`數量將減至 0，是否從購物籃移除「${it.name}」？`, '移除');
+          const ok = await askConfirm(`${isWeightItem(it) ? '重量' : '數量'}將減至 0，是否從購物籃移除「${it.name}」？`, '移除');
           if (!ok) return;
           trip.items = trip.items.filter(x => x.id !== it.id);
           if (it.photoId) await deletePhoto(it.photoId);
@@ -3670,11 +3739,37 @@ Rules:
         updateEditorPreview();
         break;
       }
+      case 'ed-pmode': {
+        if (!S.editor) return;
+        readEditorForm();
+        const pm = btn.dataset.pmode;
+        S.editor.item.pricingMode = pm;
+        if (pm === 'weight') {
+          if (!S.editor.item.weightUnit) S.editor.item.weightUnit = '磅';
+          if (S.editor.item.promo?.type === 'nfor' || S.editor.item.promo?.type === 'bogo' || S.editor.item.promo?.type === 'nth') {
+            S.editor.item.promo = { type: 'none', n: 2, m: 1, x: '', d: 8, group: '' };
+          }
+          if (num(S.editor.item.qty, 0) <= 0) S.editor.item.qty = 1;
+        }
+        refreshEditorModeUI();
+        drawEditorPromoFields();
+        updateEditorPreview();
+        break;
+      }
+      case 'ed-wunit': {
+        if (!S.editor) return;
+        readEditorForm();
+        S.editor.item.weightUnit = btn.dataset.wunit;
+        refreshEditorModeUI();
+        updateEditorPreview();
+        break;
+      }
       case 'ed-inc': {
         const qi = $('#ed-qty');
         if (!qi) return;
         S.editor.userTouchedQty = true;
-        qi.value = fmtNum(r2(num(qi.value, 0) + 1));
+        const step = isWeightItem(S.editor.item) ? 0.1 : 1;
+        qi.value = fmtNum(r2(num(qi.value, 0) + step));
         updateEditorPreview();
         break;
       }
@@ -3682,7 +3777,10 @@ Rules:
         const qi = $('#ed-qty');
         if (!qi) return;
         S.editor.userTouchedQty = true;
-        qi.value = fmtNum(Math.max(1, r2(num(qi.value, 1) - 1)));
+        const isW = isWeightItem(S.editor.item);
+        const step = isW ? 0.1 : 1;
+        const floor = isW ? 0.01 : 1;
+        qi.value = fmtNum(Math.max(floor, r2(num(qi.value, step) - step)));
         updateEditorPreview();
         break;
       }
